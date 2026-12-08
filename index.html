@@ -605,6 +605,112 @@ nav{border-top:2px solid var(--line)}
 .scrbig{text-align:center;padding:6px 0 4px}
 .scrbig .n{font-size:64px;font-weight:850;letter-spacing:-3px;font-variant-numeric:tabular-nums;color:var(--bad);line-height:1.05}
 .scrbig .c{font-size:13.5px;color:var(--muted);margin-top:6px;line-height:1.7}
+/* ---- v39 遊戲時間沙漏 ---- */
+.hgkids{display:flex;gap:10px;margin:14px 0 12px}
+.hgkid{flex:0 1 auto;min-width:0;white-space:nowrap;display:flex;align-items:center;gap:9px;min-height:52px;padding:0 18px 0 12px;border-radius:17px;font-size:17px;font-weight:850;
+  background:var(--surface);border:2px solid var(--line)}
+.hgkid .dt{width:20px;height:20px;border-radius:7px;background:var(--kc)}
+.hgkid b{font-weight:700;opacity:.8;font-variant-numeric:tabular-nums}
+.hgkid.on{background:var(--kc);border-color:var(--kc);color:#fff;box-shadow:0 3px 0 var(--kd)}
+.hgkid.on .dt{background:rgba(255,255,255,.9)}
+.hgmain{padding:16px 18px;border-width:2px;transition:border-color .3s}
+.hgmain.over{border-color:var(--bad)}
+.hgrow{display:flex;gap:22px;align-items:center}
+.hgg{--s:.72;width:calc(260px*var(--s));height:calc(400px*var(--s));flex:0 0 auto}
+.hgin{width:260px;height:400px;position:relative;transform:scale(var(--s));transform-origin:0 0}
+.hgsv{position:absolute;left:0;top:0;width:260px;height:400px;pointer-events:none}
+.hgfill{fill:rgba(255,255,255,.55)} :root[data-theme="dark"] .hgfill{fill:rgba(255,255,255,.06)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .hgfill{fill:rgba(255,255,255,.06)}}
+.hgline{fill:none;stroke:#cbbda5;stroke-width:3.5;stroke-linejoin:round} .hgline.bad{stroke:var(--bad)} .hgline.dash{stroke-dasharray:9 7}
+.hghl{stroke:#fff;stroke-opacity:.75;stroke-width:5;stroke-linecap:round}
+.hgtop,.hgbot{position:absolute;left:40px;width:180px;height:170px;display:flex;flex-direction:column-reverse}
+.hgtop{top:26px;clip-path:polygon(0 0,100% 0,100% 38%,56% 100%,44% 100%,0 38%)}
+.hgbot{top:204px;clip-path:polygon(44% 0,56% 0,100% 62%,100% 100%,0 100%,0 62%)}
+.hgtop>div{flex:0 0 auto;transition:height .9s cubic-bezier(.2,.8,.2,1)}
+.hgbot>div{flex:0 0 auto;border-radius:50% 50% 0 0/14px 14px 0 0;transition:height 1s linear}
+.hgstream{position:absolute;display:none;width:4px;left:128px;top:194px;border-radius:2px;
+  background-image:repeating-linear-gradient(180deg,var(--sc) 0 5px,transparent 5px 8px);background-size:100% 8px;animation:hgfall .32s linear infinite}
+.hgstream.fall{display:block} .hgstream.fall.fast{width:6px;left:127px;animation-duration:.14s}
+.hgstream.pour{display:block;top:22px;width:6px;left:127px}
+@keyframes hgfall{from{background-position:0 0}to{background-position:0 8px}}
+.hgshine{position:absolute;left:40px;top:26px;width:180px;height:348px;overflow:hidden;pointer-events:none;
+  clip-path:polygon(0 0,100% 0,100% 18.6%,56% 48.9%,56% 51.1%,100% 81.4%,100% 100%,0 100%,0 81.4%,44% 51.1%,44% 48.9%,0 18.6%)}
+.hgshine i{position:absolute;top:-40px;width:26px;height:440px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent);animation:hgglint 4.5s ease-in-out infinite}
+@keyframes hgglint{0%,70%{transform:translateX(-120px) rotate(20deg)}100%{transform:translateX(320px) rotate(20deg)}}
+.hgpost{position:absolute;top:30px;width:9px;height:340px;border-radius:5px;background:#b08a5e} .hgpost.l{left:22px} .hgpost.r{right:22px}
+.hgcap{position:absolute;left:8px;width:244px;height:24px;border-radius:12px;background:#9a7148;box-shadow:inset 0 -5px 0 #7c5733} .hgcap.t{top:4px} .hgcap.b{bottom:4px}
+.hgside{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px;position:relative}
+.hglbl{font-size:14.5px;color:var(--muted);font-weight:750}
+.hgnum{display:flex;align-items:baseline;gap:6px;margin-top:-8px}
+.hgnum b{font-family:Fredoka,system-ui,sans-serif;font-size:76px;font-weight:600;line-height:1;letter-spacing:-2px;font-variant-numeric:tabular-nums}
+.hgnum span{font-size:20px;font-weight:800}
+.hgweek{font-size:13.5px;color:var(--muted)} .hgweek b{color:var(--ink)} .hgweek b.good{color:var(--good)}
+.hgcolor{align-self:flex-start;display:flex;align-items:center;gap:8px;min-height:40px;padding:0 12px 0 8px;border-radius:13px;border:2px solid var(--line);background:var(--surface2);font-size:13.5px;font-weight:750}
+.hgcolor i{width:22px;height:22px;border-radius:8px} .hgcolor u{text-decoration:none;color:var(--brand)}
+.hgstart{min-height:62px;height:62px;font-size:20px;font-weight:850;border-radius:18px;border:0;background:var(--brand);color:#fff;box-shadow:0 4px 0 #b9481b}
+.hgstart:active{transform:translateY(2px);box-shadow:0 2px 0 #b9481b}
+.hgstart.rest{background:color-mix(in srgb,var(--neon) 15%,transparent);color:var(--neon);box-shadow:none;font-size:16px}
+.hgstart.debt,.hgstart.empty,.hgstart.late{background:var(--bg2);color:var(--muted);box-shadow:none;font-size:16px}
+.hgstat{display:flex;align-items:center;gap:7px;font-size:13.5px;font-weight:750;color:var(--good)}
+.hgstat i{width:9px;height:9px;border-radius:5px;background:currentColor;flex:0 0 auto}
+.hgstat.rest{color:var(--neon)} .hgstat.debt{color:var(--bad)} .hgstat.empty,.hgstat.late{color:var(--muted)}
+.hgrule{font-size:12.5px;color:var(--muted);margin-top:-4px}
+.hgclk{font-family:Fredoka,system-ui,sans-serif;font-size:72px;font-weight:600;line-height:1;letter-spacing:-2px;font-variant-numeric:tabular-nums}
+.hgbar{height:13px;border-radius:7px;background:var(--bg2);overflow:hidden} .hgbar i{display:block;height:100%;border-radius:7px;transition:width 1s linear}
+.hgtimes{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)} .hgtimes b{color:var(--ink)}
+.hginfo{font-size:13.5px;color:var(--muted);line-height:1.6} .hginfo b{color:var(--ink)}
+.hgbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.hgbtns .btn{min-height:58px;font-size:16px;font-weight:850;border-radius:16px}
+.hgbtns .hgstop{background:var(--good);color:#fff;border:0;box-shadow:0 4px 0 #1f6b4f}
+.hgbn{display:flex;flex-direction:column;padding:10px 14px;border-radius:14px;margin-bottom:12px}
+.hgbn b{font-size:16px} .hgbn u{text-decoration:none;font-size:13px;opacity:.88}
+.hgbn.gold{background:var(--gold-soft);border:2px solid var(--gold);color:color-mix(in srgb,var(--gold) 55%,var(--ink));animation:hgping 1.2s infinite}
+.hgbn.red{background:var(--bad);color:#fff;animation:hgping 1s infinite}
+.hgbn.blue{background:color-mix(in srgb,var(--neon) 14%,transparent);border:2px solid color-mix(in srgb,var(--neon) 45%,transparent);color:var(--neon)}
+@keyframes hgping{0%,100%{box-shadow:0 0 0 0 rgba(217,149,15,.45)}50%{box-shadow:0 0 0 9px rgba(217,149,15,0)}}
+.hgfloat{position:absolute;left:110px;top:0;font-family:Fredoka,system-ui,sans-serif;font-size:40px;font-weight:700;opacity:0;pointer-events:none}
+.hgfloat.go{animation:hgfloat 1.4s ease-out forwards}
+@keyframes hgfloat{0%{opacity:0;transform:translateY(16px) scale(.8)}20%{opacity:1;transform:translateY(0) scale(1.1)}100%{opacity:0;transform:translateY(-40px)}}
+.hgearn{padding:4px 14px}
+.hger{display:flex;align-items:center;gap:11px;padding:12px 0;border-bottom:1px solid var(--line)} .hger:last-child{border-bottom:0}
+.hger .ic{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;flex:0 0 auto;font-size:22px}
+.hger .tx{flex:1;min-width:0} .hger .tx>b{display:block;font-size:15px} .hger .tx>u{display:block;text-decoration:none;font-size:12px;color:var(--muted);margin-top:1px}
+.hgtk{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.hgtk span{font-size:12px;font-weight:750;padding:3px 8px;border-radius:9px;background:var(--surface2);border:1.5px dashed var(--line);color:var(--muted)}
+.hgtk span.on{background:var(--good-soft);border:1.5px solid color-mix(in srgb,var(--good) 45%,transparent);color:var(--good)}
+.hgbadge{flex:0 0 auto;min-width:84px;min-height:48px;padding:0 10px;border-radius:14px;display:grid;place-items:center;font-size:13.5px;font-weight:850;background:var(--bg2);color:var(--muted);text-align:center}
+.hgbadge.on{background:var(--good);color:#fff}
+.hgadds{display:flex;gap:6px;flex:0 0 auto}
+.hgadd{min-width:60px;min-height:50px;padding:0 10px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:3px;
+  font-family:Fredoka,system-ui,sans-serif;font-size:18px;font-weight:600;border:2px solid}
+.hgadd .fx{width:15px;height:15px}
+.hgadd.gold{background:var(--gold-soft);border-color:color-mix(in srgb,var(--gold) 45%,transparent);color:color-mix(in srgb,var(--gold) 70%,var(--ink))}
+.hgadd.vio{background:color-mix(in srgb,var(--violet) 10%,transparent);border-color:color-mix(in srgb,var(--violet) 35%,transparent);color:var(--violet)}
+.hgadd.blue{background:color-mix(in srgb,var(--neon) 10%,transparent);border-color:color-mix(in srgb,var(--neon) 35%,transparent);color:var(--neon)}
+.hgadd.done{background:var(--bg2);border-color:var(--line);color:var(--muted);font-size:13px;font-family:inherit;font-weight:800}
+.hgadd.cpn{flex-direction:column;gap:0;line-height:1.1} .hgadd.cpn small{font-size:11px;font-family:system-ui,sans-serif;font-weight:800}
+.hgrw{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line);width:100%;text-align:left} .hgrw:last-child{border-bottom:0}
+.hgrw .sg{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font-family:Fredoka,system-ui,sans-serif;font-size:18px;font-weight:700;background:var(--bg2);color:var(--muted);flex:0 0 auto}
+.hgrw .sg.good{background:var(--good-soft);color:var(--good)} .hgrw .sg.bad{background:var(--bad-soft);color:var(--bad)}
+.hgrw .tx{flex:1;min-width:0} .hgrw .tx b{display:block;font-size:14px;font-weight:750} .hgrw .tx u{display:block;text-decoration:none;font-size:11.5px;color:var(--muted)}
+.hgrw .am{font-family:Fredoka,system-ui,sans-serif;font-size:16px;font-weight:600;min-width:52px;text-align:right} .hgrw .am.good{color:var(--good)} .hgrw .am.bad{color:var(--bad)}
+.hgrw .af{font-size:11.5px;color:var(--muted);min-width:46px;text-align:right}
+.hgwk{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px} .hgwk b{font-size:15px}
+.hgsum{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+.hgsum div{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.hgsum u{display:block;text-decoration:none;font-size:11.5px;color:var(--muted)} .hgsum b{font-family:Fredoka,system-ui,sans-serif;font-size:20px;font-weight:600}
+.hgsum b.good{color:var(--good)} .hgsum b.bad{color:var(--bad)}
+.hgchips{display:flex;flex-wrap:wrap;gap:6px} .hgchips .chip{padding:7px 12px} .hgchips .chip.on{background:var(--violet);border-color:var(--violet);color:#fff}
+.hgsw{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.hgsw button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 0 10px;border-radius:16px;border:3px solid var(--line);background:var(--surface);font-weight:800;font-size:14px}
+.hgsw button.on{border-color:var(--kd);background:var(--surface2)}
+.hgsw i{width:40px;height:52px;border-radius:10px 10px 13px 13px}
+.hgline-row{width:100%;text-align:left} .hgline-row .tm small{font-size:12px;font-weight:700}
+@media (min-width:560px){.hgg{--s:.86}}
+@media (min-width:700px){body.hgwide .wrap{max-width:820px} body.hgwide .hrow{max-width:820px}
+  .hgg{--s:1} .hgnum b{font-size:104px} .hgclk{font-size:96px} .hgstart{min-height:70px;height:70px;font-size:22px} .hgrow{gap:30px}}
+@media (max-width:440px){.hgkid{flex:1 1 0;padding:0 10px;font-size:15.5px;gap:6px} .hgrow{flex-direction:column;align-items:stretch} .hgg{--s:.62;align-self:center}
+  .hger{flex-wrap:wrap} .hgadds{width:100%;justify-content:flex-end}}
 </style>
 </head>
 <body>
@@ -637,7 +743,7 @@ const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.par
 function h33(s){let h=5381;s=String(s);for(let i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return h.toString(36)}
 const KC=['#5b6cff','#ff6fa5','#12b886','#f5a524','#8b5cf6','#06b6d4','#ef5da8','#2dd4bf'];
 
-const BUILD='v38・2026-11-25';
+const BUILD='v39・2026-12-08';
 let newBuild=null;
 async function checkUpdate(auto){
   if(location.protocol==='file:')return;
@@ -698,6 +804,7 @@ function px(e,cls){
   const n=E2F[e]||E2F[String(e).replace(/\uFE0F/g,'')];
   return n?fi(n,cls):pxi(e,cls);
 }
+FLAT.hourglass='<rect x="5" y="2.5" width="14" height="3" rx="1.5" fill="#9a7148"/><rect x="5" y="18.5" width="14" height="3" rx="1.5" fill="#9a7148"/><path d="M7 5.5h10c0 3.6-3 5.2-4 6.5 1 1.3 4 2.9 4 6.5H7c0-3.6 3-5.2 4-6.5-1-1.3-4-2.9-4-6.5z" fill="#fdefd4"/><path d="M9 8h6c-.6 1.6-2.2 2.6-3 3.4C11.2 10.6 9.6 9.6 9 8zM8.3 18.5c.3-2 2.4-3.1 3.7-3.9 1.3.8 3.4 1.9 3.7 3.9z" fill="#e3a73a"/>';FTINT.hourglass='#d9950f';E2F['⏳']='hourglass';
 E2F['☀️']='sun';E2F['☀']='sun';E2F['🥁']='drum';E2F['❌']='ban';E2F['✖️']='ban';E2F['🧽']='broom';E2F['✨']='sparkle';
 const F2E={};for(const e in E2F)if(!F2E[E2F[e]])F2E[E2F[e]]=e;
 const PXKEYS=FORDER.map(n=>F2E[n]).filter(Boolean);
@@ -785,7 +892,7 @@ function seed(){
   const W=(name,emoji,unit,amount,price,note,noBudget,stack)=>({id:uid('w'),name,emoji,image:null,unit,amount,
     price:(price==null?null:price),noBudget:!!noBudget,stack:!!stack,stock:null,kidIds:[],note:note||'',sort:0,updatedAt:t});
   return {
-    schema:21, seeded:true,
+    schema:21, seeded:true, hgAdd:[], hgRun:[],
     settings:{updatedAt:t,bigUnit:5,ntdPerSmall:10,pinHash:null,allowNegative:true,bankKeep:3,bankOncePerDay:true,bankCapGain:25,bankTiers:[[30,100],[30,70],[30,50]],
               pinForUndo:false,pinForRedeem:false,pinForUse:true,sound:true,haptics:true,theme:'auto',
               routineAllBonus:1,streak3Bonus:1,streak7Bonus:5,dicePerPoints:5,dailyEarnCap:3,
@@ -1144,6 +1251,15 @@ function migrate(S){
     S.schema=24;
   }
   if(S.schema<25)S.schema=25;
+  if(!S.hgAdd)S.hgAdd=[];
+  if(!S.hgRun)S.hgRun=[];
+  if(S.schema<26){
+    /* v39：遊戲時間沙漏取代每日 3C 倒數。原本「最晚幾點」沿用；舊的 3C 倒數關掉（不再扣積分） */
+    const st=S.settings;
+    if(st.hgEnd==null)st.hgEnd=st.screenEnd==null?1260:st.screenEnd;
+    st.screenOn=false;st.updatedAt=Date.now();
+    S.schema=26;
+  }
   return S;
 }
 S=migrate(S);
@@ -1269,7 +1385,7 @@ function issueCoupon(kidId,o){
 function useGate(msg,go){(S.settings.pinForUse&&pinSet())?askPin(msg||'使用券需要家長密碼',go):go()}   // 每次都問：不吃 10 分鐘解鎖，避免爸媽輸入一次後小孩接著自己用
 function unuse(ids){
   let n=0;for(const id of ids){const c=S.coupons.find(x=>x.id===id);if(!c||c.voided)continue;
-    if(c.usedTs||c.doneTs){c.usedTs=null;c.doneTs=null;touch(c);n++}}
+    if(c.usedTs||c.doneTs){c.usedTs=null;c.doneTs=null;delete c.hgTs;delete c.hgMin;touch(c);n++}}
   if(n)save();return n;
 }
 function useCoupon(id){
@@ -1959,7 +2075,7 @@ function ring(){
 function alarmStart(){if(alarmT)return;ring();alarmT=setInterval(ring,2200)}
 function alarmStop(){clearInterval(alarmT);alarmT=null}
 async function scrWake(){
-  const any=live(S.kids).some(k=>{const s=scrState(k.id);return s.st==='run'||s.st==='up'});
+  const any=live(S.kids).some(k=>{const s=scrState(k.id);return s.st==='run'||s.st==='up'||!!hgOpen(k.id)});
   try{
     if(any&&!wakeL&&navigator.wakeLock&&!document.hidden){wakeL=await navigator.wakeLock.request('screen');wakeL.addEventListener('release',()=>{wakeL=null})}
     if(!any&&wakeL){await wakeL.release();wakeL=null}
@@ -1995,11 +2111,12 @@ function scrTick(){
     }
     for(const el of document.querySelectorAll('[data-scrt="'+k.id+'"]'))el.textContent=s.st==='lock'?'—':mmss(s.left);
   }
+  const hgt=hgTick();bar=hgt.bar+bar;ringNow=ringNow||hgt.ringNow;
   const b=$('#scrbar');if(b){if(b.innerHTML!==bar)b.innerHTML=bar;b.classList.toggle('on',!!bar)}
   if(ringNow&&!document.hidden)alarmStart();else alarmStop();
-  scrEnforce();
+  if(scrSet().screenOn)scrEnforce();
   // 狀態換了（任務做完解鎖、開始、時間到、用完…）首頁要重畫，按鈕才會跟著變
-  const sig=ks.map(k=>{const s=scrState(k.id);return s.st+(s.st==='up'&&s.upAt+s.grace<=t?'!':'')}).join(',');
+  const sig=ks.map(k=>{const s=scrState(k.id),g=hgState(k.id,t);return s.st+(s.st==='up'&&s.upAt+s.grace<=t?'!':'')+g.st+hgFloor(g.bal)}).join(',');
   if(sig!==scrTick.sig){const first=scrTick.sig==null;scrTick.sig=sig;if(!first&&view==='home')render()}
 }
 function scrHomeHTML(ks){
@@ -2056,6 +2173,463 @@ function scrSetSheet(){
     sh=>{const sel=sh.querySelector('#s7');sel.onchange=()=>{sh.querySelector('#ntios').style.display=sel.value==='ios'?'':'none';
       sh.querySelector('#ntand').style.display=sel.value==='android'?'':'none'}});
 }
+/* ============================================================
+   v39 遊戲時間沙漏（2026-12-08）
+   ・單位一律是「分鐘」，跟原本的積分完全分開
+   ・加時間：今天任務全完成 +10（從任務紀錄算，取消打勾自動收回）、
+     表現正常 +10（家長密碼、一天一次）、自訂 +5/10/20（家長密碼、要寫原因）、用遊戲時間券
+   ・用時間：在沙漏頁按開始，一次最多 40 分、兩次之間休息 60 分、最晚到 21:00
+   ・超時：時間到後 30 秒內沒按停止，超過的分鐘（未滿 1 分鐘算 1 分鐘）×2 扣掉，最多算 60 分鐘
+   ・可以扣到負數，負數不能開始；每週日午夜，正的存量歸零（欠的不歸零）
+   資料：S.hgAdd = [{id,kidId,ts,min,kind:'perf'|'custom',label,voided,updatedAt}]
+         S.hgRun = [{id,kidId,start,limit(ms),end|null,pauses:[[s,e|null]],voided,updatedAt}]
+         券：c.hgTs / c.hgMin（用來加沙漏的時間）
+   餘額、扣分全部由紀錄推導，不另外存，所以多台裝置、晚同步都算得對（v37 的教訓）。
+   ============================================================ */
+const HG_FROM=1796659200000;   // 2026-12-08 00:00（台灣），這天以前的任務不算
+const HGC={
+  gold:{n:'金沙',c:['#e3a73a','#f2c66d','#c98b1c'],d:'#a86f0f'},
+  coral:{n:'珊瑚',c:['#ee7a57','#f6a587','#d65f3c'],d:'#c1502f'},
+  mint:{n:'薄荷',c:['#3fb88f','#79d3b2','#2a9a74'],d:'#1f7d5d'},
+  sky:{n:'天藍',c:['#4b97e6','#86bdf2','#2f78c7'],d:'#2563a8'},
+  grape:{n:'葡萄',c:['#8c6ade','#b39cec','#6f4fc4'],d:'#5d3fb0'},
+  berry:{n:'莓果',c:['#e66aa0','#f19dc2','#c94d83'],d:'#b23b70'},
+  lemon:{n:'檸檬',c:['#cfc43c','#e4dc7a','#ada31f'],d:'#7a740f'},
+  night:{n:'夜空',c:['#55639f','#8592c8','#3a4680'],d:'#36437d'}
+};
+const HGORDER=['sky','coral','mint','grape','gold','berry','lemon','night'];
+const hgS=()=>S.settings;
+const hgMax=()=>Math.max(1,hgS().hgMax|0||40);
+const hgRest=()=>Math.max(0,hgS().hgRest==null?60:hgS().hgRest|0);
+const hgEnd=()=>hgS().hgEnd==null?1260:(hgS().hgEnd|0);          // 0 = 不限
+const hgGraceMs=()=>(hgS().hgGrace==null?30:Math.max(0,hgS().hgGrace|0))*1000;
+const hgOverCap=()=>Math.max(1,hgS().hgOverCap|0||60);
+const hgScale=()=>Math.max(30,hgS().hgScale|0||150);
+const hgTaskMin=()=>Math.max(0,hgS().hgTask==null?10:hgS().hgTask|0);
+const hgPerfMin=()=>Math.max(0,hgS().hgPerf==null?10:hgS().hgPerf|0);
+function hgColorKey(k){if(k&&HGC[k.sand])return k.sand;const i=live(S.kids).findIndex(x=>x.id===(k&&k.id));return HGORDER[(i<0?0:i)%HGORDER.length]}
+const hgColor=k=>HGC[hgColorKey(k)];
+function hgWeekStart(ts){const d=new Date(ts);d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getTime()}
+const hgFloor=v=>Math.floor(v+1e-6);
+const hgFmt=v=>String(hgFloor(v));
+const hgRuns=kidId=>(S.hgRun||[]).filter(r=>r&&!r.voided&&r.kidId===kidId).sort((a,b)=>a.start-b.start);
+const hgOpen=kidId=>hgRuns(kidId).find(r=>!r.end)||null;
+function hgPausedMs(r,t){let p=0;for(const x of r.pauses||[])p+=Math.max(0,Math.min(x[1]||t,t)-x[0]);return p}
+function hgRunCalc(r,t){
+  t=t||now();const e=r.end||t;
+  const act=Math.floor(Math.max(0,e-r.start-hgPausedMs(r,e))/1000)*1000;   // 以整秒計，避免毫秒誤差讓分鐘少 1
+  const played=Math.min(act,r.limit),overRaw=Math.max(0,act-r.limit);
+  const over=Math.min(overRaw,hgOverCap()*MIN);
+  const overMin=overRaw>hgGraceMs()?Math.ceil(over/MIN):0;
+  return {act,played,overRaw,overMin,pen:overMin*2,left:r.limit-act,
+          paused:!r.end&&(r.pauses||[]).some(x=>!x[1]),run:!r.end};
+}
+const hgCpnMin=c=>{const m=String(c&&c.name||'').match(/遊戲時間\s*(\d+)\s*分/);return m?parseInt(m[1],10):0};
+/* 這個小孩所有的加減（含推導出來的任務加時間、超時、週日歸零），由舊到新，附上當下餘額 */
+function hgEvents(kidId,t){
+  t=t||now();const ev=[],tm=hgTaskMin();
+  if(tm){
+    const days=new Map();
+    for(const e of S.routineLog)if(!e.voided&&e.kidId===kidId&&e.day&&e.ts>=HG_FROM-864e5)days.set(e.day,Math.max(days.get(e.day)||0,e.ts));
+    for(const [day,ts] of days){
+      if(new Date(day+'T00:00:00').getTime()<HG_FROM||!allDone(kidId,day))continue;
+      ev.push({id:'hgt_'+kidId+'_'+day,ts,min:tm,kind:'task',label:(day===dayKey(t)?'今天':day.slice(5).replace('-','/'))+' 的任務都完成',by:'任務連動'});
+    }
+  }
+  for(const a of S.hgAdd||[])if(a&&!a.voided&&a.kidId===kidId)
+    ev.push({id:a.id,ts:a.ts,min:a.min,kind:a.kind,label:a.label,by:a.by||'家長',add:a});
+  for(const c of S.coupons)if(c&&!c.voided&&c.kidId===kidId&&c.hgTs&&c.usedTs&&c.hgMin)
+    ev.push({id:'hgc_'+c.id,ts:c.hgTs,min:c.hgMin,kind:'cpn',label:'使用「'+c.name+'」',by:'用券',cpn:c});
+  for(const r of hgRuns(kidId)){
+    const x=hgRunCalc(r,t),pm=x.run?x.played/MIN:Math.round(x.played/MIN);   // 玩完以四捨五入到整分鐘扣
+    ev.push({id:r.id,ts:r.start,min:-pm,kind:'play',run:r,x,by:r.by||'',
+      label:x.run?'正在玩（'+clockOf(r.start)+' 開始）':'玩了 '+mmss(x.played)+'（'+clockOf(r.start)+'–'+clockOf(r.end)+'）'});
+    if(x.pen)ev.push({id:r.id+'_o',ts:r.start+1,min:-x.pen,kind:'over',run:r,x,by:'系統',
+      label:'超時 '+mmss(x.overRaw)+'，算 '+x.overMin+' 分鐘 ×2'+(x.run?'（還在計算）':'')});
+  }
+  ev.sort((a,b)=>a.ts-b.ts);
+  const out=[];let bal=0,wk=null;
+  const reset=w=>{if(bal>0)out.push({id:'hgw_'+kidId+'_'+w,ts:w-1,min:-bal,kind:'reset',by:'系統',label:'週日歸零（上週剩 '+hgFmt(bal)+' 分鐘）',after:0});if(bal>0)bal=0};
+  for(const e of ev){const w=hgWeekStart(e.ts);if(wk!=null&&w!==wk)reset(w);wk=w;bal+=e.min;e.after=bal;out.push(e)}
+  const cw=hgWeekStart(t);if(wk!=null&&wk!==cw)reset(cw);
+  return {ev:out,bal};
+}
+const hgBal=(kidId,t)=>hgEvents(kidId,t).bal;
+function hgState(kidId,t){
+  t=t||now();const E=hgEvents(kidId,t),bal=E.bal,r=hgOpen(kidId);
+  if(r){const x=hgRunCalc(r,t);return {st:x.left>0?'run':'up',bal,E,r,x}}
+  const ends=hgRuns(kidId).map(x=>x.end||0),last=ends.length?Math.max(...ends):0;
+  const restUntil=last?last+hgRest()*MIN:0;
+  const mins=(()=>{const d=new Date(t);return d.getHours()*60+d.getMinutes()})();
+  const toEnd=hgEnd()?hgEnd()-mins:1e9;
+  const lim=Math.min(hgMax(),hgFloor(bal),toEnd);
+  if(bal<0)return {st:'debt',bal,E};
+  if(hgFloor(bal)<1)return {st:'empty',bal,E};
+  if(t<restUntil)return {st:'rest',bal,E,restUntil};
+  if(toEnd<=0)return {st:'late',bal,E};
+  return {st:'ok',bal,E,lim};
+}
+/* ---- 動作 ---- */
+function hgStart(kidId){
+  const k=kid(kidId);if(!k)return;
+  const s=hgState(kidId);
+  if(s.st==='run'||s.st==='up')return;
+  if(s.st==='debt'){toast(k.name+' 還欠 '+Math.ceil(-s.bal)+' 分鐘，賺回來才能玩');buzz(120);return hgSnd('minus')}
+  if(s.st==='empty'){toast('沙漏是空的，先賺時間吧');buzz(120);return}
+  if(s.st==='rest'){toast('休息中，'+clockOf(s.restUntil)+' 以後才能再玩');buzz(120);return}
+  if(s.st==='late'){toast(hhmm(hgEnd())+' 以後不能玩了，準備洗澡睡覺');buzz(120);return}
+  const t=now(),lim=s.lim;
+  if(!S.hgRun)S.hgRun=[];
+  S.hgRun.push({id:uid('hr'),kidId,start:t,limit:lim*MIN,end:null,pauses:[],voided:false,by:S.deviceId,updatedAt:t});
+  hgMarks.delete(kidId);unlockAudio();buzz(30);hgSnd('start');save();scrWake();
+  const end=clockOf(t+lim*MIN);
+  const nt=ntFire(lim*60,k.name+' 的遊戲時間到了，'+end+' 要關');
+  toast('▶ '+k.name+' 開始玩，'+end+' 要關'+(nt?'（已開平板計時器）':''));
+}
+function hgStop(kidId){
+  const r=hgOpen(kidId);if(!r)return;
+  const t=now();
+  for(const p of r.pauses||[])if(!p[1])p[1]=t;
+  r.end=t;touch(r);
+  const x=hgRunCalc(r,t),k=kid(kidId);
+  alarmStop();buzz(30);hgMarks.delete(kidId);save();scrWake();
+  if(x.pen){hgSnd('minus');toast('■ '+(k?k.name:'')+' 玩了 '+mmss(x.played)+'，超時扣 '+x.pen+' 分鐘')}
+  else toast('■ '+(k?k.name:'')+' 玩了 '+mmss(x.played)+'，'+hgRest()+' 分鐘後可以再玩');
+}
+function hgPause(kidId){
+  const r=hgOpen(kidId);if(!r)return;
+  const go=()=>{const r2=hgOpen(kidId);if(!r2)return;const t=now(),op=(r2.pauses||[]).find(p=>!p[1]);
+    if(!r2.pauses)r2.pauses=[];
+    if(op){op[1]=t;toast('▶ 繼續倒數')}else{r2.pauses.push([t,null]);toast('⏸ 已暫停，沙漏停住不算時間')}
+    touch(r2);alarmStop();save()};
+  unlocked()?go():askPin('暫停／繼續需要家長密碼',go);
+}
+function hgAddEntry(kidId,min,kind,label,id){
+  if(!S.hgAdd)S.hgAdd=[];
+  const t=now(),ex=id&&S.hgAdd.find(a=>a.id===id);
+  if(ex){ex.voided=false;ex.ts=t;ex.min=min;ex.label=label;touch(ex)}
+  else S.hgAdd.push({id:id||uid('ha'),kidId,ts:t,min,kind,label,voided:false,updatedAt:t});
+  hgFx={kidId,min,ts:t};hgSnd('add');buzz(30);save();
+}
+function hgPerf(kidId){
+  const id='hgp_'+kidId+'_'+dayKey();
+  if((S.hgAdd||[]).some(a=>a.id===id&&!a.voided))return toast('今天已經加過了');
+  const go=()=>hgAddEntry(kidId,hgPerfMin(),'perf','學校表現正常（聯絡簿 OK、沒被投訴）',id);
+  unlocked()?go():askPin('表現正常加時間需要家長密碼',go);
+}
+let hgReason='';
+function hgCustom(kidId,min){
+  const go=()=>{hgReason='';hgReasonSheet(kidId,min)};
+  unlocked()?go():askPin('自訂加時間需要家長密碼',go);
+}
+const HG_REASONS=['考試進步','幫忙家事','主動讀書','對兄弟很好','老師稱讚'];
+function hgReasonSheet(kidId,min){
+  const k=kid(kidId);if(!k)return;
+  sheet('➕ 幫 '+esc(k.name)+' 加 '+min+' 分鐘',
+    '<div class="f"><label>原因是？（會寫進紀錄，小孩看得到）</label>'+
+    '<div class="hgchips" id="hgrc">'+HG_REASONS.map(r=>'<button class="chip" data-r="'+esc(r)+'">'+esc(r)+'</button>').join('')+'</div></div>'+
+    '<div class="f"><input id="hgri" placeholder="或自己寫，例如：數學小考 100 分" maxlength="30"></div>'+
+    '<button class="btn pri wide" id="hgrok" data-act="hgcustomok" data-kid="'+kidId+'" data-min="'+min+'" disabled>先選或寫原因</button>',
+    el=>{
+      const inp=el.querySelector('#hgri'),ok=el.querySelector('#hgrok');
+      const sync=()=>{hgReason=inp.value.trim();ok.disabled=!hgReason;ok.textContent=hgReason?'加進沙漏 +'+min+' 分鐘':'先選或寫原因';
+        for(const b of el.querySelectorAll('#hgrc .chip'))b.classList.toggle('on',b.dataset.r===hgReason)};
+      el.querySelector('#hgrc').addEventListener('click',ev=>{const b=ev.target.closest('[data-r]');if(!b)return;inp.value=b.dataset.r;sync()});
+      inp.addEventListener('input',sync);
+    });
+}
+function hgCpnGroups(kidId){
+  const m=new Map();
+  for(const c of couponsOf(kidId,'open')){const n=hgCpnMin(c);if(!n)continue;
+    if(!m.has(n))m.set(n,[]);m.get(n).push(c)}
+  return [...m.entries()].sort((a,b)=>a[0]-b[0]).map(([min,cs])=>({min,cs:cs.sort((a,b)=>a.ts-b.ts)}));
+}
+function hgCpnSheet(kidId,min){
+  const g=hgCpnGroups(kidId).find(x=>x.min===min),k=kid(kidId);if(!g||!k)return;
+  sheet('🎫 用 1 張遊戲時間券',
+    '<div class="scrbig"><div class="c" style="margin-top:0">「'+esc(g.cs[0].name)+'」</div>'+
+    '<div class="n" style="color:var(--neon)">+'+min+'</div>'+
+    '<div class="c">券會用掉，'+esc(k.name)+' 的沙漏加 <b class="ib">'+min+' 分鐘</b><br>用掉之後還剩 '+(g.cs.length-1)+' 張</div></div>'+
+    '<button class="btn pri wide" data-act="hgcpnok" data-kid="'+kidId+'" data-min="'+min+'">用券加時間</button>'+
+    '<button class="btn ghost wide" style="margin-top:8px" data-act="close">先不要</button>');
+}
+function hgCpnUse(kidId,min){
+  const g=hgCpnGroups(kidId).find(x=>x.min===min);if(!g)return closeSheet();
+  const c=g.cs[0];
+  closeSheet();
+  useGate('使用「'+c.name+'」需要家長密碼',()=>{
+    const t=now();c.usedTs=t;c.hgTs=t;c.hgMin=min;touch(c);
+    hgFx={kidId,min,ts:t};hgSnd('add');buzz(30);save();
+    toast('🎫 已用「'+c.name+'」，沙漏 +'+min+' 分鐘',()=>{if(unuse([c.id]))toast('券已退回，沙漏扣回 '+min+' 分鐘')});
+  });
+}
+/* ---- 音效 ---- */
+function hgTone(f,d,w,delay){
+  try{unlockAudio();const t=AC.currentTime+(delay||0),o=AC.createOscillator(),g=AC.createGain();
+    o.type=w||'sine';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(.0001,t);
+    g.gain.exponentialRampToValueAtTime(.22,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+    o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.05)}catch(e){}
+}
+function hgSnd(kind){
+  if(!S.settings.sound)return;
+  if(kind==='add'){for(let i=0;i<6;i++)hgTone(2400+Math.random()*900,.05,'triangle',i*.045);hgTone(1320,.18,'sine',.3);hgTone(1760,.4,'sine',.42)}
+  else if(kind==='start'){hgTone(520,.12,'triangle');hgTone(780,.12,'triangle',.1);hgTone(1040,.25,'triangle',.2)}
+  else if(kind==='warn'){hgTone(880,.15,'square');hgTone(880,.15,'square',.25)}
+  else if(kind==='minus')hgTone(180,.4,'triangle');
+}
+/* ---- 每秒：提醒、時間到響鈴、畫面更新 ---- */
+let hgMarks=new Map(), hgFx=null;
+function hgTick(){
+  if(!S||!S.kids)return '';
+  let bar='',ringNow=false;const t=now();
+  for(const k of live(S.kids)){
+    const r=hgOpen(k.id);if(!r)continue;
+    const x=hgRunCalc(r,t),m=hgMarks.get(k.id)||{};hgMarks.set(k.id,m);
+    if(!x.paused){
+      if(x.left<=5*MIN&&x.left>4*MIN&&!m.w5){m.w5=1;hgSnd('warn');buzz([150,80,150]);toast('⏳ '+k.name+' 還有 5 分鐘')}
+      if(x.left<=MIN&&x.left>0&&!m.w1){m.w1=1;hgSnd('warn');buzz([150,80,150]);toast('⏳ '+k.name+' 最後 1 分鐘')}
+      if(x.left<=0)ringNow=true;
+    }
+    const up=x.left<=0;
+    bar+='<div class="scrpill '+(up?'up':'')+'" data-act="tab" data-v="hg">'+avatarHTML(k,'')+'<b>'+esc(k.name)+' '+
+      (x.paused?'暫停中':up?'時間到！快停止':clockOf(t+x.left)+' 要關')+'</b><i>'+(up?'+'+mmss(-x.left):mmss(x.left))+'</i>'+
+      '<button class="btn sm '+(up?'bad':'')+'" data-act="hgstop" data-kid="'+k.id+'">■ 停止</button></div>';
+  }
+  if(view==='hg')hgPaint();
+  return {bar,ringNow};
+}
+function hgSandLayers(k,E,t){
+  /* 這週（上次歸零之後）每一筆加時間是一層；用掉的從最上面一層往下扣 */
+  /* 上半部是漏斗形，越下面越窄，高度用平方根換算，看起來才像「量」 */
+  const col=hgColor(k),SC=hgScale(),H=m=>170*Math.sqrt(Math.min(1,Math.max(0,m)/SC));
+  let from=0;E.ev.forEach((e,i)=>{if(e.kind==='reset')from=i+1});
+  const wk=E.ev.slice(from),pos=wk.filter(e=>e.min>0);
+  const total=pos.reduce((a,e)=>a+e.min,0);
+  let left=Math.max(0,E.bal),cum=0;
+  const mins=pos.map(e=>e.min);
+  let cut=total-left;for(let i=mins.length-1;i>=0&&cut>0;i--){const d=Math.min(mins[i],cut);mins[i]-=d;cut-=d}
+  const layers=pos.map((e,i)=>{const h0=H(cum);cum+=mins[i];return {id:e.id,h:H(cum)-h0,c:col.c[[0,1,2,1][i%4]]}});
+  const used=-wk.filter(e=>e.kind==='play'||e.kind==='over').reduce((a,e)=>a+e.min,0);
+  return {layers,top:H(cum),pile:Math.min(150,150*Math.sqrt(Math.min(1,used/SC)))};
+}
+const HG_GLASS='M40 26 L220 26 L220 90.6 L140.8 196 L140.8 204 L220 309.4 L220 374 L40 374 L40 309.4 L119.2 204 L119.2 196 L40 90.6 Z';
+function hgGlassHTML(k,sl,state){
+  const col=hgColor(k),bad=state==='up'||state==='debt';
+  return '<div class="hgg"><div class="hgin">'+
+    '<svg class="hgsv" viewBox="0 0 260 400" aria-hidden="true"><path d="'+HG_GLASS+'" class="hgfill"/></svg>'+
+    '<div class="hgtop" id="hgtop">'+sl.layers.map((l,i)=>'<div data-l="'+i+'" data-id="'+esc(l.id)+'" style="height:'+l.h.toFixed(1)+'px;background:'+l.c+'"></div>').join('')+'</div>'+
+    '<div class="hgbot"><div id="hgpile" style="height:'+sl.pile.toFixed(1)+'px;background:'+(state==='up'?'#f2b3a8':col.c[1])+'"></div></div>'+
+    '<div class="hgstream" id="hgstream" style="--sc:'+(state==='up'?'#cc4b3c':col.c[0])+'"></div>'+
+    '<div class="hgshine"><i></i></div>'+
+    '<svg class="hgsv" viewBox="0 0 260 400" aria-hidden="true"><path d="'+HG_GLASS+'" class="hgline'+(bad?' bad':'')+(state==='debt'?' dash':'')+'"/>'+
+      '<path d="M56 40 L56 84 M56 322 L56 356" class="hghl"/></svg>'+
+    '<i class="hgpost l"></i><i class="hgpost r"></i><i class="hgcap t"></i><i class="hgcap b"></i>'+
+  '</div></div>';
+}
+function hgKid(){const ks=live(S.kids);return ks.find(k=>k.id===selKid)||ks[0]||null}
+function vHg(){
+  const ks=live(S.kids),k=hgKid();
+  if(!k)return '<div class="empty">'+px('👶','xl')+'還沒有小孩資料</div>';
+  const t=now(),s=hgState(k.id,t),col=hgColor(k),sl=hgSandLayers(k,s.E,t);
+  let h='<div class="hgkids">'+ks.map(x=>{const c=hgColor(x),on=x.id===k.id,b=hgBal(x.id,t),r=hgOpen(x.id);
+    return '<button class="hgkid'+(on?' on':'')+'" style="--kc:'+c.c[0]+';--kd:'+c.d+'" data-act="hgkid" data-id="'+x.id+'">'+
+      '<span class="dt"></span>'+esc(x.name)+(r?' ▶':'')+'<b>'+hgFmt(b)+' 分</b></button>'}).join('')+'</div>';
+  h+='<div class="card hgmain'+(s.st==='up'?' over':'')+'" id="hgmain"><div id="hgban"></div><div class="hgrow">'+hgGlassHTML(k,sl,s.st)+'<div class="hgside">';
+  if(s.st==='run'||s.st==='up'){
+    h+='<div class="hglbl" id="hglbl"></div><div class="hgclk" id="hgclk" style="color:'+col.d+'"></div>'+
+       '<div class="hgbar"><i id="hgbarf" style="background:'+col.c[0]+'"></i></div>'+
+       '<div class="hgtimes"><span>'+clockOf(s.r.start)+' 開始</span><b id="hgendat"></b></div>'+
+       '<div class="hginfo" id="hginfo"></div>'+
+       '<div class="hgbtns"><button class="btn hgstop" data-act="hgstop" data-kid="'+k.id+'">■ 玩完了</button>'+
+       '<button class="btn" data-act="hgpause" data-kid="'+k.id+'">'+(s.x.paused?'▶ 繼續':px('🔒')+' 家長暫停')+'</button></div>';
+  }else{
+    const W=hgWeekStart(t),wk=s.E.ev.filter(e=>e.ts>=W&&e.kind!=='reset');
+    const earn=wk.filter(e=>e.min>0).reduce((a,e)=>a+e.min,0),play=-wk.filter(e=>e.kind==='play').reduce((a,e)=>a+e.min,0);
+    const can=s.st==='ok';
+    const btxt={ok:'▶ 開始玩',rest:'休息中，'+(s.restUntil?clockOf(s.restUntil):'')+' 開放',debt:'還不能玩（先補回欠的時間）',empty:'沙漏是空的',late:hhmm(hgEnd())+' 以後不能玩'}[s.st];
+    const stxt={ok:'可以開始，這次最多 '+s.lim+' 分鐘',rest:'休息中，再 <b id="hgrest">'+Math.ceil(((s.restUntil||0)-t)/MIN)+'</b> 分鐘可以玩',
+      debt:'欠 '+Math.ceil(-s.bal)+' 分鐘，接下來賺到的時間會先補回來',empty:'做完任務、表現好、用遊戲券都可以加時間',late:'準備洗澡睡覺，明天再玩'}[s.st];
+    h+='<div class="hglbl">'+esc(k.name)+' 存了</div>'+
+       '<div class="hgnum"><b style="color:'+(s.bal<0?'var(--bad)':col.d)+'">'+hgFmt(s.bal)+'</b><span>分鐘</span></div>'+
+       '<div class="hgweek">這週賺了 <b class="good">'+hgFmt(earn)+'</b> 分鐘，玩了 <b>'+hgFmt(play)+'</b> 分鐘</div>'+
+       '<button class="hgcolor" data-act="hgcolor" data-kid="'+k.id+'"><i style="background:linear-gradient(180deg,'+col.c[1]+' 0 33%,'+col.c[0]+' 33% 66%,'+col.c[2]+' 66%)"></i>流沙顏色：'+col.n+'<u>換一個</u></button>'+
+       '<button class="btn hgstart '+s.st+'" data-act="hgstart" data-kid="'+k.id+'"'+(can?'':' aria-disabled="true"')+'>'+btxt+'</button>'+
+       '<div class="hgstat '+s.st+'"><i></i><span>'+stxt+'</span></div>'+
+       '<div class="hgrule">每次最多 '+hgMax()+' 分鐘，兩次之間休息 '+hgRest()+' 分鐘'+(hgEnd()?'，'+hhmm(hgEnd())+' 以後不能玩':'')+'</div>';
+  }
+  h+='<div class="hgfloat" id="hgfloat"></div></div></div></div>';
+  // 賺時間
+  const rs=routinesFor(k.id),dn=doneCount(k.id),all=allDone(k.id),perfDone=(S.hgAdd||[]).some(a=>a.id==='hgp_'+k.id+'_'+dayKey()&&!a.voided);
+  const lockI=unlocked()?'':px('🔒');
+  h+='<div class="sec"><h2>賺時間</h2></div><div class="card hgearn">'+
+    '<div class="hger"><div class="ic" style="background:var(--good-soft)">'+px('✅')+'</div><div class="tx"><b>今天的任務都完成 +'+hgTaskMin()+'</b>'+
+      '<u>在首頁「今天的任務」打勾，這裡自動同步；取消打勾會收回</u>'+
+      '<div class="hgtk">'+rs.map(r=>'<span class="'+(routineDone(k.id,r.id)?'on':'')+'">'+(routineDone(k.id,r.id)?'✓ ':'○ ')+esc(r.label)+'</span>').join('')+'</div></div>'+
+      '<div class="hgbadge'+(all?' on':'')+'">'+(all?'+'+hgTaskMin()+' 已加 ✓':'還差 '+(rs.length-dn)+' 項')+'</div></div>'+
+    '<div class="hger"><div class="ic" style="background:var(--gold-soft)">'+px('⭐')+'</div><div class="tx"><b>學校表現正常</b><u>聯絡簿 OK、沒有被投訴，一天一次</u></div>'+
+      (perfDone?'<button class="hgadd done" disabled>今天已加 ✓</button>':'<button class="hgadd gold" data-act="hgperf" data-kid="'+k.id+'">'+lockI+'+'+hgPerfMin()+'</button>')+'</div>'+
+    '<div class="hger"><div class="ic" style="background:color-mix(in srgb,var(--violet) 15%,transparent)">'+px('➕')+'</div><div class="tx"><b>自訂加時間</b><u>家長決定，按了之後要選或寫原因</u></div>'+
+      '<div class="hgadds">'+[5,10,20].map(m=>'<button class="hgadd vio" data-act="hgcustom" data-kid="'+k.id+'" data-min="'+m+'">'+lockI+'+'+m+'</button>').join('')+'</div></div>';
+  const cg=hgCpnGroups(k.id);
+  h+='<div class="hger"><div class="ic" style="background:color-mix(in srgb,var(--neon) 15%,transparent)">'+px('🎫')+'</div><div class="tx"><b>用我的遊戲時間券</b>'+
+      '<u>'+(cg.length?'大富翁和獎勵換到的券，按一下就加進沙漏':'目前沒有遊戲時間券')+'</u></div>'+
+      '<div class="hgadds">'+cg.map(g=>'<button class="hgadd blue cpn" data-act="hgcpn" data-kid="'+k.id+'" data-min="'+g.min+'"><b>+'+g.min+'</b><small>'+g.min+' 分券 ×'+g.cs.length+'</small></button>').join('')+'</div></div>';
+  h+='</div>';
+  // 最近
+  const rec=s.E.ev.filter(e=>!(e.kind==='play'&&e.x&&e.x.run)).slice(-4).reverse();
+  h+='<div class="sec"><h2>最近</h2><span class="more" data-act="hglog" data-kid="'+k.id+'">全部紀錄 →</span></div><div class="list">'+
+    (rec.length?rec.map(hgRowHTML).join(''):'<div class="empty" style="padding:18px">還沒有紀錄</div>')+'</div>';
+  return h;
+}
+function hgWhen(ts){const d=new Date(ts),td=dayKey(),dk=dayKey(ts);
+  return (dk===td?'今天':dk===dayKey(now()-864e5)?'昨天':(d.getMonth()+1)+'/'+d.getDate())+' '+clockOf(ts)}
+function hgRowHTML(e,i){
+  const plus=e.min>0,cls=plus?'good':e.min<0?'bad':'';
+  const sign=plus?'+':e.min<0?'−':'';
+  const amt=e.min?sign+Math.round(Math.abs(e.min))+' 分':'';
+  const canTap=e.kind==='perf'||e.kind==='custom'||e.kind==='cpn'||(e.kind==='play'&&!e.x.run);
+  return '<'+(canTap?'button data-act="hgrow" data-id="'+esc(e.id)+'" data-kid="'+(e.add?e.add.kidId:e.cpn?e.cpn.kidId:e.run?e.run.kidId:'')+'"':'div')+' class="hgrw">'+
+    '<span class="sg '+cls+'">'+(plus?'+':e.min<0?'−':'▶')+'</span>'+
+    '<span class="tx"><b>'+esc(e.label)+'</b><u>'+hgWhen(e.ts)+' ・ '+esc(e.by==='系統'||e.by==='家長'||e.by==='任務連動'||e.by==='用券'?e.by:'小孩')+'</u></span>'+
+    '<span class="am '+cls+'">'+amt+'</span><span class="af">剩 '+hgFmt(e.after)+'</span></'+(canTap?'button':'div')+'>';
+}
+let hgLogTab='all',hgLogWk=0;
+function hgLogSheet(kidId){
+  const k=kid(kidId);if(!k)return;
+  const t=now(),E=hgEvents(kidId,t),W=hgWeekStart(t)-hgLogWk*7*864e5,W2=W+7*864e5;
+  const md=ts=>{const d=new Date(ts);return (d.getMonth()+1)+'/'+d.getDate()};
+  let ev=E.ev.filter(e=>e.ts>=W-1&&e.ts<W2-1);
+  const sum=f=>ev.filter(f).reduce((a,e)=>a+e.min,0);
+  const earn=sum(e=>e.min>0),play=-sum(e=>e.kind==='play'),over=-sum(e=>e.kind==='over');
+  if(hgLogTab==='plus')ev=ev.filter(e=>e.min>0);else if(hgLogTab==='minus')ev=ev.filter(e=>e.min<0);
+  ev=ev.slice().reverse();
+  const tabs=[['all','全部'],['plus','加時間'],['minus','玩掉與扣除']];
+  sheet('⏳ '+esc(k.name)+' 的使用紀錄',
+    '<div class="hgwk"><button class="btn sm" data-act="hglogwk" data-kid="'+kidId+'" data-d="1">‹ 上一週</button><b>'+md(W)+' – '+md(W2-1)+'</b>'+
+      '<button class="btn sm" data-act="hglogwk" data-kid="'+kidId+'" data-d="-1"'+(hgLogWk?'':' disabled')+'>下一週 ›</button></div>'+
+    '<div class="hgsum"><div><u>賺到</u><b class="good">+'+hgFmt(earn)+'</b></div><div><u>玩掉</u><b>−'+hgFmt(play)+'</b></div>'+
+      '<div><u>超時扣除</u><b class="bad">'+(over?'−'+hgFmt(over):'0')+'</b></div><div><u>'+(hgLogWk?'週末剩':'現在剩')+'</u><b>'+hgFmt(hgLogWk?(ev.length?E.ev.filter(e=>e.ts<W2-1).slice(-1)[0].after:0):E.bal)+'</b></div></div>'+
+    '<div class="tabs">'+tabs.map(([v,l])=>'<button class="btn sm '+(hgLogTab===v?'pri':'')+'" data-act="hglogtab" data-kid="'+kidId+'" data-v="'+v+'">'+l+'</button>').join('')+'</div>'+
+    '<div class="list">'+(ev.length?ev.map(hgRowHTML).join(''):'<div class="empty" style="padding:18px">這週沒有紀錄</div>')+'</div>'+
+    '<div class="f hint" style="margin-top:10px">家長可以點一筆加時間或玩的紀錄撤銷（需要密碼，紀錄會留下刪除線）。</div>');
+}
+function hgRowTap(kidId,id){
+  const E=hgEvents(kidId),e=E.ev.find(x=>x.id===id);if(!e)return;
+  if(e.kind==='cpn')return restoreCoupon(e.cpn.id);
+  const go=()=>{
+    const o=e.add||e.run;if(!o)return;
+    if(!confirm('撤銷「'+e.label+'」？'))return;
+    o.voided=true;touch(o);closeSheet();save();toast('已撤銷「'+e.label+'」',()=>{o.voided=false;touch(o);save()});
+  };
+  unlocked()?go():askPin('撤銷紀錄需要家長密碼',go);
+}
+function hgColorSheet(kidId){
+  const k=kid(kidId);if(!k)return;const cur=hgColorKey(k);
+  sheet('✨ '+esc(k.name)+' 的流沙要什麼顏色？',
+    '<div class="hgsw">'+HGORDER.map(id=>{const c=HGC[id];return '<button class="'+(id===cur?'on':'')+'" style="--kd:'+c.d+'" data-act="hgpickc" data-kid="'+kidId+'" data-c="'+id+'">'+
+      '<i style="background:linear-gradient(180deg,'+c.c[1]+' 0 33%,'+c.c[0]+' 33% 66%,'+c.c[2]+' 66%)"></i>'+c.n+'</button>'}).join('')+'</div>'+
+    '<div class="f hint">已經存的沙會一起換顏色。</div>');
+}
+/* 只更新會動的部分，不重畫整頁（動畫才不會一直重來） */
+let hgSig='';
+const hgSigOf=(k,s)=>k.id+'|'+s.st+'|'+(s.x?s.x.paused:'')+'|'+s.E.ev.length+'|'+hgColorKey(k)+'|'+unlocked();
+function hgAfter(){
+  const k=hgKid();if(!k)return;
+  hgSig=hgSigOf(k,hgState(k.id));
+  if(hgFx&&hgFx.kidId===k.id&&now()-hgFx.ts<1500){
+    const top=$('#hgtop'),el=top&&top.lastElementChild;
+    if(el){const h=el.style.height;el.dataset.grow='1';el.style.transition='none';el.style.height='0px';void el.offsetHeight;
+      el.style.transition='';requestAnimationFrame(()=>requestAnimationFrame(()=>{el.style.height=h}))}
+  }
+  hgPaint();
+}
+function hgPaint(){
+  const k=hgKid();if(!k||!$('#hgmain'))return;
+  const t=now(),s=hgState(k.id,t),col=hgColor(k);
+  if(hgSigOf(k,s)!==hgSig){render();return}
+  const sl=hgSandLayers(k,s.E,t);
+  const top=$('#hgtop');
+  if(top){const els=top.children;
+    sl.layers.forEach((l,i)=>{const el=els[i];if(!el)return;
+      if(el.dataset.grow==='1'&&hgFx&&now()-hgFx.ts<1500)return;
+      el.style.height=l.h.toFixed(1)+'px'})}
+  const pile=$('#hgpile');if(pile)pile.style.height=sl.pile.toFixed(1)+'px';
+  const st=$('#hgstream');
+  if(st){
+    const pour=hgFx&&hgFx.kidId===k.id&&t-hgFx.ts<1300;
+    const run=(s.st==='run'||s.st==='up')&&!s.x.paused&&s.bal>0;
+    st.className='hgstream'+(pour?' pour':run?' fall'+(s.st==='up'?' fast':''):'');
+    if(pour)st.style.height=Math.max(8,196-Math.min(170,sl.top)-22)+'px';
+    else if(run)st.style.height=Math.max(6,374-sl.pile-194)+'px';
+  }
+  const fl=$('#hgfloat');
+  if(fl){const show=hgFx&&hgFx.kidId===k.id&&t-hgFx.ts<1500;
+    if(show&&!fl.dataset.on){fl.dataset.on='1';fl.textContent='+'+hgFx.min;fl.style.color=col.d;fl.classList.remove('go');void fl.offsetWidth;fl.classList.add('go')}
+    if(!show&&fl.dataset.on){delete fl.dataset.on;fl.classList.remove('go')}}
+  const rest=$('#hgrest');if(rest&&s.restUntil)rest.textContent=Math.ceil((s.restUntil-t)/MIN);
+  const ban=$('#hgban');
+  if(s.st==='run'||s.st==='up'){
+    const x=s.x,up=s.st==='up';
+    const set=(id,v)=>{const el=$('#'+id);if(el&&el.innerHTML!==v)el.innerHTML=v};
+    set('hglbl',up?'超時':x.paused?'暫停中，還可以玩':'這次還可以玩');
+    set('hgclk',up?'+'+mmss(-x.left):mmss(x.left));
+    const c=$('#hgclk');if(c)c.style.color=up?'var(--bad)':x.paused?'var(--muted)':col.d;
+    const b=$('#hgbarf');if(b){b.style.width=Math.min(100,x.act/s.r.limit*100).toFixed(1)+'%';b.style.background=up?'var(--bad)':x.left<=5*MIN?'var(--gold)':col.c[0]}
+    set('hgendat',clockOf(t+Math.max(0,x.left))+' 要關');
+    set('hginfo','這次已玩 <b>'+mmss(x.played)+'</b>，沙漏還剩 <b>'+hgFmt(s.bal)+' 分鐘</b>'+(x.pen?'（超時已扣 '+x.pen+' 分鐘）':''));
+    let bh='';
+    if(x.paused)bh='<div class="hgbn blue"><b>家長暫停中</b><u>沙漏停住，不算時間；按「繼續」接著倒數</u></div>';
+    else if(up)bh='<div class="hgbn red"><b>超時了！沙以兩倍速度流走</b><u>'+(x.overRaw<=hgGraceMs()?'快按「玩完了」，'+Math.ceil((hgGraceMs()-x.overRaw)/1000)+' 秒內不扣':'超過 '+mmss(x.overRaw)+'，現在要扣 '+x.pen+' 分鐘')+'</u></div>';
+    else if(x.left<=MIN)bh='<div class="hgbn gold"><b>最後 1 分鐘！</b><u>準備存檔、關機</u></div>';
+    else if(x.left<=5*MIN)bh='<div class="hgbn gold"><b>還有 5 分鐘</b><u>剩 1 分鐘時會再提醒一次</u></div>';
+    if(ban&&ban.innerHTML!==bh)ban.innerHTML=bh;
+  }else if(ban&&ban.innerHTML)ban.innerHTML='';
+}
+function hgSetSheet(){
+  const st=S.settings;
+  sheet('⏳ 遊戲時間沙漏',
+    '<div class="f hint" style="margin-top:-6px;line-height:1.8">單位都是分鐘，跟積分分開。每週日午夜，沒用完的時間歸零（欠的不歸零）。</div>'+
+    '<div class="f2"><div class="f"><label>任務全完成 +幾分鐘</label><input id="h1" type="number" inputmode="numeric" min="0" value="'+hgTaskMin()+'"></div>'+
+    '<div class="f"><label>表現正常 +幾分鐘</label><input id="h2" type="number" inputmode="numeric" min="0" value="'+hgPerfMin()+'"></div></div>'+
+    '<div class="f2"><div class="f"><label>一次最多玩幾分鐘</label><input id="h3" type="number" inputmode="numeric" min="1" value="'+hgMax()+'"></div>'+
+    '<div class="f"><label>兩次之間休息幾分鐘</label><input id="h4" type="number" inputmode="numeric" min="0" value="'+hgRest()+'"></div></div>'+
+    '<div class="f2"><div class="f"><label>最晚玩到幾點（空白＝不限）</label><input id="h5" type="time" value="'+(hgEnd()?hhmm(hgEnd()):'')+'"></div>'+
+    '<div class="f"><label>時間到後幾秒內按停止不扣</label><input id="h6" type="number" inputmode="numeric" min="0" value="'+(st.hgGrace==null?30:st.hgGrace)+'"></div></div>'+
+    '<div class="f hint">超時：超過的分鐘（未滿 1 分鐘算 1 分鐘）×2 扣掉，一次最多算 '+hgOverCap()+' 分鐘。</div>'+
+    '<div class="sec"><h2>這台平板：開始時同時開內建計時器</h2></div>'+
+    '<div class="f hint" style="margin-top:-4px;line-height:1.8">遊戲在平板上玩，寶貝積分會被切到背景，就響不出來。打開這個，按「開始玩」時會順便設好平板內建的計時器。'+
+      '這個設定<b class="ib">只存在這台</b>，每台各自設。</div>'+
+    '<div class="f"><select id="s7">'+
+      [['off','不要（只用 App 內的鈴聲）'],['ios','iPad／iPhone（用捷徑）'],['android','Android（用時鐘 App）']]
+        .map(([v,l])=>'<option value="'+v+'" '+(ntMode()===v?'selected':'')+'>'+l+'</option>').join('')+'</select></div>'+
+    '<div class="f hint" id="ntios" style="line-height:1.85;'+(ntMode()==='ios'?'':'display:none')+'">'+
+      '<b>iPad 要先做一次捷徑（約 1 分鐘）：</b><br>'+
+      '1. 打開「捷徑」App → 右上角 ＋ 新增捷徑<br>'+
+      '2. 名稱取 <b class="ib">'+esc(ntName())+'</b>（要一字不差）<br>'+
+      '3. 加入動作「<b class="ib">從輸入取得數字</b>」，點一下淡藍色的「輸入」，改選「<b class="ib">捷徑輸入</b>」<br>'+
+      '4. 再加入動作「<b class="ib">倒數計時</b>」，時間點一下選「數字」，單位改成「<b class="ib">秒</b>」<br>'+
+      '5. 完成。之後按開始會跳到「捷徑」跑一下，<b class="ib">點左上角「◀ 寶貝積分」</b>就回到 App</div>'+
+    '<div class="f hint" id="ntand" style="line-height:1.85;'+(ntMode()==='android'?'':'display:none')+'">'+
+      '三星不用另外設定。第一次可能會問要用哪個 App 開，選「時鐘」並設為一律。</div>'+
+    '<button class="btn wide" data-act="nttest" style="margin-bottom:8px">測試：開一個 10 秒的平板計時器</button>'+
+    '<button class="btn pri wide" data-act="savehg">儲存</button>',
+    sh=>{const sel=sh.querySelector('#s7');sel.onchange=()=>{sh.querySelector('#ntios').style.display=sel.value==='ios'?'':'none';
+      sh.querySelector('#ntand').style.display=sel.value==='android'?'':'none'}});
+}
+function hgHomeHTML(ks){
+  if(!ks.length)return '';
+  const t=now();
+  let h='<div class="sec"><h2>遊戲時間沙漏</h2><span class="more" data-act="tab" data-v="hg">打開沙漏 →</span></div><div class="list">';
+  for(const k of ks){
+    const s=hgState(k.id,t),col=hgColor(k);
+    const sub={ok:'可以玩，這次最多 '+s.lim+' 分鐘',run:'正在玩，'+(s.x?clockOf(t+Math.max(0,s.x.left)):'')+' 要關',up:'時間到了，快按停止',
+      rest:'休息中，'+(s.restUntil?clockOf(s.restUntil):'')+' 以後可以玩',debt:'欠 '+Math.ceil(-s.bal)+' 分鐘',empty:'沙漏是空的',late:'今天不能再玩了'}[s.st];
+    h+='<button class="scr hgline-row" data-act="hgopen" data-id="'+k.id+'">'+avatarHTML(k)+'<div class="tx"><b>'+esc(k.name)+'</b><u>'+sub+'</u></div>'+
+      '<div class="tm" style="color:'+(s.bal<0?'var(--bad)':col.d)+'">'+hgFmt(s.bal)+'<small> 分</small></div></button>';
+  }
+  return h+'</div>';
+}
+
 /* 家長手動補的骰子（也用來補償規則改動造成的落差）。
    獨立一份清單、用 id 合併，跨裝置不會被覆蓋掉。 */
 function bonusDice(kidId){
@@ -2392,6 +2966,8 @@ function mergeState(L,R){
     coupons:mergeList(L.coupons,R.coupons).filter(keep).slice(-3000),
     savings:mergeList(L.savings,R.savings).filter(keep).slice(-800),
     screen:mergeList(L.screen,R.screen).filter(keep).sort((a,b)=>a.start-b.start).slice(-1500),
+    hgAdd:mergeList(L.hgAdd,R.hgAdd).filter(keep).sort((a,b)=>a.ts-b.ts).slice(-3000),
+    hgRun:mergeList(L.hgRun,R.hgRun).filter(keep).sort((a,b)=>a.start-b.start).slice(-3000),
     game:mergeGame(L.game,R.game,cut),
     ledger:lg};
 }
@@ -2505,7 +3081,7 @@ function putMedia(dataUrl){const k=uid('m');M.items[k]=dataUrl;M.updatedAt=now()
 /* ============================================================
    畫面
    ============================================================ */
-const TABS=[['home','🏠','首頁'],['score','➕','計分'],['game','🎲','遊戲'],['reward','🎁','獎勵'],['bank','🏦','銀行'],['log','🧾','紀錄'],['set','⚙️','設定']];
+const TABS=[['home','🏠','首頁'],['hg','⏳','沙漏'],['score','➕','計分'],['game','🎲','遊戲'],['reward','🎁','獎勵'],['bank','🏦','銀行'],['log','🧾','紀錄'],['set','⚙️','設定']];
 function renderNav(){
   $('#nav').innerHTML=TABS.map(([k,e,l])=>
     '<button class="nb '+(view===k?'on':'')+'" data-act="tab" data-v="'+k+'"><em>'+px(e)+'</em>'+l+'</button>').join('');
@@ -2542,13 +3118,16 @@ function render(){
   const lg=$('#lg');if(lg&&!lg.firstChild)lg.innerHTML=px('⭐');
   renderNav();paintSync();
   const v=$('#view');
+  document.body.classList.toggle('hgwide',view==='hg');
   if(view==='home')v.innerHTML=vHome();
+  else if(view==='hg')v.innerHTML=vHg();
   else if(view==='score')v.innerHTML=vScore();
   else if(view==='reward')v.innerHTML=vReward();
   else if(view==='game')v.innerHTML=vGame();
   else if(view==='bank')v.innerHTML=vBank();
   else if(view==='log')v.innerHTML=vLog();
   else v.innerHTML=vSet();
+  if(view==='hg')hgAfter();
   if(view==='game'){
     bindBoard();
     // 小孩每天幾乎都會點進遊戲，就在這裡提醒一次「身上的分可以存起來」
@@ -2615,7 +3194,7 @@ function vHome(){
     }
     h+='</div>';
   }
-  h+=scrHomeHTML(ks);
+  h+=hgHomeHTML(ks);
   const quick=live(S.rules).filter(r=>r.kind==='earn').slice(0,6);
   if(ks.length&&quick.length){
     h+='<div class="sec"><h2>快速加分</h2><span class="more" data-act="tab" data-v="score">全部規則 →</span></div><div class="rules">';
@@ -3479,7 +4058,7 @@ function vSet(){
     nav('ntdrate','💰','1 小分 = ? 元','獎勵品換算基準，1 大分 = NT$'+(NTD()*BU()),'NT$'+NTD())+
     nav('adddice','🎲','手動補骰子',live(S.kids).map(k=>esc(k.name)+' '+diceOf(k.id)+(diceRaw(k.id)<0?'（透支 '+(-diceRaw(k.id))+'）':'')).join('　')||'尚無小孩','補發')+
     nav('dcap','☀️','每天日常加分上限',dailyCap()?'日常規則每天最多 '+dailyCap()+' 小分；特殊加分不受限':'目前沒有上限',dailyCap()||'不限')+
-    nav('scrset','📱','每日 3C 時間',st.screenOn?'每天 '+st.screenMin+' 分・最晚 '+hhmm(st.screenEnd)+'・超時扣 '+st.screenPen1+'／'+st.screenPen2+' 分':'目前關閉',st.screenOn?st.screenMin+' 分':'關')+
+    nav('hgset','⏳','遊戲時間沙漏','任務 +'+hgTaskMin()+'・一次最多 '+hgMax()+' 分・休息 '+hgRest()+' 分'+(hgEnd()?'・最晚 '+hhmm(hgEnd()):''),'調整')+
     nav('rtbonus','🔥','任務獎勵','全完成 +'+st.routineAllBonus+'、連續 3 天 +'+st.streak3Bonus+'、連續 7 天 +'+st.streak7Bonus,'調整')+
     nav('budget','💳','每週實體獎勵額度','有標價格又非「特殊獎勵」的才會扣，沒用完會累積','NT$'+weeklyNTD())+
     nav('bankgoal','🏦','存款上限與速度',bankCycle()+' 天一輪，一輪最多賺 +'+bankCap()+' 分 ・ 門檻 '+bankTiers().map(t=>t[1]).join(' → '),'+'+bankCap())+
@@ -4244,6 +4823,35 @@ document.addEventListener('click',async ev=>{
     case 'usecpn':closeSheet();return useCoupon(id);
     case 'usenow':return useNow(+t.dataset.n||1);
     case 'keepstreak':return keepStreak(t.dataset.kid);
+    case 'hgkid':selKid=id;return render();
+    case 'hgopen':selKid=id;view='hg';render();window.scrollTo(0,0);return;
+    case 'hgstart':return hgStart(t.dataset.kid);
+    case 'hgstop':ev.stopPropagation();return hgStop(t.dataset.kid);
+    case 'hgpause':return hgPause(t.dataset.kid);
+    case 'hgperf':return hgPerf(t.dataset.kid);
+    case 'hgcustom':return hgCustom(t.dataset.kid,parseInt(t.dataset.min,10));
+    case 'hgcustomok':{if(!hgReason)return;const m=parseInt(t.dataset.min,10),kd=t.dataset.kid,r=hgReason;closeSheet();
+      return hgAddEntry(kd,m,'custom','自訂加時間：'+r);}
+    case 'hgcpn':return hgCpnSheet(t.dataset.kid,parseInt(t.dataset.min,10));
+    case 'hgcpnok':return hgCpnUse(t.dataset.kid,parseInt(t.dataset.min,10));
+    case 'hglog':hgLogTab='all';hgLogWk=0;return hgLogSheet(t.dataset.kid);
+    case 'hglogtab':hgLogTab=t.dataset.v;return hgLogSheet(t.dataset.kid);
+    case 'hglogwk':hgLogWk=Math.max(0,hgLogWk+parseInt(t.dataset.d,10));return hgLogSheet(t.dataset.kid);
+    case 'hgrow':return hgRowTap(t.dataset.kid,id);
+    case 'hgcolor':return hgColorSheet(t.dataset.kid);
+    case 'hgpickc':{const k=kid(t.dataset.kid);if(!k)return;k.sand=t.dataset.c;touch(k);closeSheet();save();return toast('流沙換成'+HGC[k.sand].n+'了');}
+    case 'hgset':return hgSetSheet();
+    case 'savehg':{
+      const st=S.settings,v=x=>parseInt($('#'+x).value,10);
+      if(!isNaN(v('h1')))st.hgTask=Math.max(0,v('h1'));
+      if(!isNaN(v('h2')))st.hgPerf=Math.max(0,v('h2'));
+      if(!isNaN(v('h3')))st.hgMax=Math.max(1,v('h3'));
+      if(!isNaN(v('h4')))st.hgRest=Math.max(0,v('h4'));
+      const e=$('#h5').value;if(e){const [hh,mm]=e.split(':').map(x=>parseInt(x)||0);st.hgEnd=clamp(hh*60+mm,1,1439)}else st.hgEnd=0;
+      if(!isNaN(v('h6')))st.hgGrace=Math.max(0,v('h6'));
+      LS.set(K_NT,$('#s7').value);
+      touch(st);closeSheet();save();return toast('已儲存');
+    }
     case 'scrstart':return scrStart(t.dataset.kid);
     case 'scrstop':return scrStop(t.dataset.kid);
     case 'scrset':return scrSetSheet();
@@ -4559,6 +5167,7 @@ window.KP={get S(){return S},get M(){return M},addPoints,applyRule,save,touch,da
   calcSheet,gameHelpSheet,compactOld,oldCount,archiveCut,chartSeries,chartBox,earnedOf,arcOf,
   px,pxi,fi,FLAT,PXKEYS,icoField,ghSetup,ghCheck,closeSheet,editRule,editRw,editRt,editKid,toggleRoutine,
   pull,push,checkUpdate,dupFind,dupCount,dupClean,migrate,BUILD,
+  hgEvents,hgState,hgStart,hgStop,hgPause,hgPerf,hgAddEntry,hgCpnGroups,hgCpnUse,hgRunCalc,hgBal,hgWeekStart,vHg,hgLogSheet,hgRowTap,hgSetSheet,HG_FROM,hgOpen,hgTick,hgPaint,
   get newBuild(){return newBuild},set newBuild(v){newBuild=v},
   rarityOf:w=>rarity(toSmall(w.unit,w.amount)),
   set rwRar(v){rwRar=v},get rwRar(){return rwRar},
