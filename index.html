@@ -743,7 +743,7 @@ const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.par
 function h33(s){let h=5381;s=String(s);for(let i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return h.toString(36)}
 const KC=['#5b6cff','#ff6fa5','#12b886','#f5a524','#8b5cf6','#06b6d4','#ef5da8','#2dd4bf'];
 
-const BUILD='v39・2026-12-08';
+const BUILD='v40・2026-12-09';
 let newBuild=null;
 async function checkUpdate(auto){
   if(location.protocol==='file:')return;
@@ -1260,8 +1260,10 @@ function migrate(S){
     st.screenOn=false;st.updatedAt=Date.now();
     S.schema=26;
   }
+  if(FOLD_READY&&foldTick()){dirty=true;LS.set(K_DIRTY,true)}
   return S;
 }
+var FOLD_READY=false;   // v40：啟動完成前不能跑（用到的常數還沒宣告）
 S=migrate(S);
 
 let view='home', selKid=null, unlockUntil=0, pendingUndo=null, toastT=null, rwTab='shop', depAmt=10, gPending=null;
@@ -2745,6 +2747,7 @@ function touch(o){o.updatedAt=now();return o}
 function save(opts){
   opts=opts||{};
   if(S.seeded){S.seeded=false}          // 使用者動過了，之後合併就正常聯集
+  if(FOLD_READY)autoFold();               // v40：紀錄太多就把舊的併進底數（分數不變）
   LS.set(K_STATE,S);
   if(opts.media)LS.set(K_MEDIA,M);
   dirty=true;LS.set(K_DIRTY,true);
@@ -2754,7 +2757,8 @@ function save(opts){
 function commit(entry){
   const e=Object.assign({id:uid('e'),ts:now(),updatedAt:now(),voided:false},entry);
   S.ledger.push(e);
-  if(S.ledger.length>1200)S.ledger=S.ledger.slice(-1200);
+  /* v40：不再直接砍掉最舊的紀錄（以前上限 1200 筆，砍掉的分數就不見了）。
+     紀錄太多時由 autoFold() 先把舊紀錄的分數併進歸檔底數，分數不會變。 */
   return e;
 }
 
@@ -2930,7 +2934,7 @@ function mergeLedger(L,R){
   const m=new Map();
   for(const e of (R||[]))if(e&&e.id)m.set(e.id,e);
   for(const e of (L||[])){if(!e||!e.id)continue;const o=m.get(e.id);m.set(e.id,o?newer(e,o):e)}
-  return [...m.values()].sort((a,b)=>a.ts-b.ts).slice(-1200);
+  return [...m.values()].sort((a,b)=>a.ts-b.ts);   // v40：不再截斷，舊紀錄由 autoFold() 併進底數
 }
 function mergeState(L,R){
   if(!R||!R.kids)return L;
@@ -2952,6 +2956,8 @@ function mergeState(L,R){
   const la=(L.settings&&L.settings.archive)||{ts:0},ra=(R.settings&&R.settings.archive)||{ts:0};
   const arc=((+la.ts||0)>=(+ra.ts||0))?la:ra;
   if(arc&&(+arc.ts||0)>0)st.archive=arc;
+  // v40：清空紀錄之後，比清空還舊的歸檔底數不能再被另一台裝置帶回來
+  if(cut&&st.archive&&(+st.archive.ts||0)>0&&(+st.archive.ts||0)<=cut)st.archive={ts:0,bal:{},earn:{}};
   const floor=Math.max(cut,(st.archive&&+st.archive.ts)||0);
   const keep=x=>!cut||((x.updatedAt||x.ts||x.startTs||0)>=cut);
   let lg=mergeLedger(L.ledger,R.ledger);
@@ -3940,26 +3946,70 @@ function logRow(e,allowTap){
       ? '<span class="delta t">'+(e.type==='bank-in'?'存入 ':'領回 ')+Math.abs(e.small)+' 小分</span>'
       : '<span class="delta '+(p?'p':'n')+'">'+(p?'+':'−')+fmtScore(Math.abs(e.small))+'</span>')+'</button>';
 }
-function archiveCut(){return dayStart(now()-365*DAYMS)}
-function oldCount(){const c=archiveCut();return S.ledger.filter(e=>e.ts<c).length}
-function compactOld(){
-  const c=archiveCut(),old=S.ledger.filter(e=>e.ts<c);
-  if(!old.length){toast('一年內的紀錄都還在，不用壓縮');return}
-  const a=ARC();
+/* ---- v40：紀錄太多時把舊紀錄的分數併進歸檔底數（分數不變） ----
+   v39 以前 commit() 和 mergeLedger() 都會把超過 1200 筆的最舊紀錄直接砍掉，
+   被砍的分數沒有進底數，所以 12/5 帳本滿了之後，每加一筆新紀錄就少一筆舊分數
+   （12/8 Rex 打勾三項任務拿 +1，同時被砍掉 9 月的 +1 +2 +2，畫面就從 3 掉到 -2）。
+   現在改成：超過 FOLD_SOFT 筆，就把最舊、而且 45 天以上沒動過的紀錄加進 archive
+   （bal 分數、earn 累積、sd 骰子進度），再從帳本拿掉。
+   被券或存錢罐引用的紀錄留在帳本（取消兌換才退得回分數），並 touch 一下，
+   讓新舊版的合併（用 updatedAt 比 archive.ts）都不會把它丟掉。 */
+const FOLD_SOFT=1000,FOLD_KEEP=700,FOLD_AGE=45*DAYMS;
+function pinnedLedgerIds(){
+  const s=new Set();
+  for(const c of S.coupons||[])if(c&&!c.voided&&c.ledgerId)s.add(c.ledgerId);
+  for(const j of S.savings||[])if(j&&!j.voided&&!j.claimedTs)for(const id of (j.ledgerIds||[]))s.add(id);
+  return s;
+}
+function foldLedger(c,extra){
+  const a=ARC();if(!(c>(+a.ts||0)))return 0;
+  const pins=pinnedLedgerIds(),fold=(extra||[]).slice(),stay=[];
+  for(const e of S.ledger){
+    if(e.ts<c&&(e.updatedAt||e.ts||0)<c&&!pins.has(e.id))fold.push(e);else stay.push(e);
+  }
   const arc={ts:c,bal:Object.assign({},a.bal||{}),earn:Object.assign({},a.earn||{}),sd:{}};
-  for(const k of S.kids){const r=scoreRun(k.id,old,scoreStart(k.id));arc.sd[k.id]={n:r.n,p:r.p}}
-  for(const e of old){
+  const ids=new Set(S.kids.map(k=>k.id));for(const e of fold)ids.add(e.kidId);
+  for(const id of ids){const r=scoreRun(id,fold,scoreStart(id));arc.sd[id]={n:r.n,p:r.p}}
+  for(const e of fold){
     if(e.voided)continue;
     arc.bal[e.kidId]=(arc.bal[e.kidId]|0)+e.small;
     if(earnDelta(e)>0)arc.earn[e.kidId]=(arc.earn[e.kidId]|0)+earnDelta(e);
   }
-  S.settings.archive=arc;S.settings.updatedAt=now();
-  S.ledger=S.ledger.filter(e=>e.ts>=c);
+  for(const e of stay)if((e.updatedAt||e.ts||0)<c)touch(e);
+  S.settings.archive=arc;touch(S.settings);
+  S.ledger=stay;
+  return fold.length;
+}
+function autoFold(){
+  if(S.ledger.length<=FOLD_SOFT)return 0;
+  const ts=S.ledger.map(e=>e.ts).sort((x,y)=>x-y);
+  const c=Math.min(dayStart(ts[ts.length-FOLD_KEEP]),dayStart(now()-FOLD_AGE));
+  return foldLedger(c);
+}
+/* v40 一次性補回：12/5～12/9 被上限砍掉的 56 筆（Ayden 26 筆、Rex 30 筆），
+   從 kid-points-data 的 git 歷史找回來，連同 10/17 以前的紀錄一起併進底數。
+   每台裝置算出來都一樣（10/17 以前的紀錄沒有人再動過）；清空過紀錄就不補。 */
+const RESTORE40_CUT=1792166400000;   // 2026-10-17 00:00（台北）
+const LOST40=[{"id":"emtxu0vljvyaxw","kidId":"kmtvqe31itdz96","ts":1789184111095,"small":1,"type":"game"},{"id":"emtxu18tiojm0y","kidId":"kmtvqe31i7nxys","ts":1789184128230,"small":1,"type":"game"},{"id":"emtxu1tz3mq93p","kidId":"kmtvqe31i7nxys","ts":1789184155647,"small":1,"type":"routine"},{"id":"emtxu2g8773z0a","kidId":"kmtvqe31itdz96","ts":1789184184487,"small":-1,"type":"game"},{"id":"emtxu2upyhy4ja","kidId":"kmtvqe31i7nxys","ts":1789184203270,"small":-1,"type":"game"},{"id":"emtxuc6m7gpxze","kidId":"kmtvqe31itdz96","ts":1789184638591,"small":6,"type":"adjust"},{"id":"emtxucfim4kp1i","kidId":"kmtvqe31i7nxys","ts":1789184650126,"small":8,"type":"adjust"},{"id":"emtxudgtagb2sb","kidId":"kmtvqe31itdz96","ts":1789184698462,"small":1,"type":"game"},{"id":"emtxvof2fdlmni","kidId":"kmtvqe31itdz96","ts":1789186889031,"small":1,"type":"routine"},{"id":"emty855k2z4pj7","kidId":"kmtvqe31i7nxys","ts":1789207825250,"small":-1,"type":"deduct"},{"id":"emty9m4yqxor9m","kidId":"kmtvqe31i7nxys","ts":1789210297250,"small":-2,"type":"deduct"},{"id":"emty9mdox80bgq","kidId":"kmtvqe31itdz96","ts":1789210308561,"small":-2,"type":"deduct"},{"id":"emtz7ym6b6r17i","kidId":"kmtvqe31i7nxys","ts":1789267986371,"small":1,"type":"game"},{"id":"emtz8hpfye0mid","kidId":"kmtvqe31i7nxys","ts":1789268877070,"small":1,"type":"earn"},{"id":"emtz8jzqj5a06w","kidId":"kmtvqe31i7nxys","ts":1789268983723,"small":1,"type":"game"},{"id":"emtz95atq0c1h8","kidId":"kmtvqe31i7nxys","ts":1789269977870,"small":-1,"type":"game"},{"id":"emtz95egm65rto","kidId":"kmtvqe31i7nxys","ts":1789269982582,"small":1,"type":"game"},{"id":"emtza9j61ipx2f","kidId":"kmtvqe31i7nxys","ts":1789271854921,"small":1,"type":"game"},{"id":"emtza9vc60cw06","kidId":"kmtvqe31i7nxys","ts":1789271870694,"small":1,"type":"routine"},{"id":"emtzad15irgryr","kidId":"kmtvqe31i7nxys","ts":1789272018198,"small":-10,"type":"bank-in"},{"id":"emtzauucsye08z","kidId":"kmtvqe31itdz96","ts":1789272849196,"small":1,"type":"routine"},{"id":"emtzav1nefau44","kidId":"kmtvqe31itdz96","ts":1789272858650,"small":1,"type":"game"},{"id":"emtzav4om77eu9","kidId":"kmtvqe31itdz96","ts":1789272862582,"small":2,"type":"game"},{"id":"emtzavpif8i3d5","kidId":"kmtvqe31itdz96","ts":1789272889575,"small":1,"type":"game"},{"id":"emtzawk0h8fd1g","kidId":"kmtvqe31itdz96","ts":1789272929105,"small":-10,"type":"bank-in"},{"id":"emtzawuaus2yft","kidId":"kmtvqe31itdz96","ts":1789272942438,"small":-1,"type":"bank-in"},{"id":"emu14giki7ova8","kidId":"kmtvqe31i7nxys","ts":1789383035394,"small":-1,"type":"deduct"},{"id":"emu18scxdbxxcw","kidId":"kmtvqe31i7nxys","ts":1789390306417,"small":1,"type":"game"},{"id":"emu18scxdod5os","kidId":"kmtvqe31i7nxys","ts":1789390306417,"small":1,"type":"game"},{"id":"emu18thtfo9782","kidId":"kmtvqe31itdz96","ts":1789390359411,"small":1,"type":"game"},{"id":"emu18u2x4f3ggw","kidId":"kmtvqe31itdz96","ts":1789390386760,"small":1,"type":"game"},{"id":"emu18u2x4havnu","kidId":"kmtvqe31itdz96","ts":1789390386760,"small":1,"type":"game"},{"id":"emu18vuop9q84q","kidId":"kmtvqe31itdz96","ts":1789390469401,"small":-3,"type":"bank-in"},{"id":"emu18wdmmz8l4w","kidId":"kmtvqe31i7nxys","ts":1789390493950,"small":-2,"type":"bank-in"},{"id":"emu2kddzm6zcv7","kidId":"kmtvqe31itdz96","ts":1789470229522,"small":1,"type":"earn"},{"id":"emu2keeb7zncv2","kidId":"kmtvqe31i7nxys","ts":1789470276595,"small":-1,"type":"adjust"},{"id":"emu2nfwrfncvk9","kidId":"kmtvqe31i7nxys","ts":1789475386011,"small":0,"type":"game"},{"id":"emu2p7cm82pqfa","kidId":"kmtvqe31i7nxys","ts":1789478345888,"small":1,"type":"game"},{"id":"emu2p7cm8uti9t","kidId":"kmtvqe31i7nxys","ts":1789478345888,"small":2,"type":"game"},{"id":"emu2p83y5hop2c","kidId":"kmtvqe31i7nxys","ts":1789478381309,"small":2,"type":"game"},{"id":"emu2p8y9ruicu4","kidId":"kmtvqe31itdz96","ts":1789478420607,"small":2,"type":"game"},{"id":"emu2p97anyu752","kidId":"kmtvqe31itdz96","ts":1789478432303,"small":2,"type":"game"},{"id":"emu2p9pdhhr4en","kidId":"kmtvqe31itdz96","ts":1789478455733,"small":0,"type":"game"},{"id":"emu41k8lnau79d","kidId":"kmtvqe31itdz96","ts":1789559568779,"small":1,"type":"game"},{"id":"emu41vt5a1hfqc","kidId":"kmtvqe31itdz96","ts":1789560108622,"small":1,"type":"game"},{"id":"emu41vt5ali7ow","kidId":"kmtvqe31itdz96","ts":1789560108622,"small":1,"type":"game"},{"id":"emu441qlzfsc52","kidId":"kmtvqe31i7nxys","ts":1789563744503,"small":0,"type":"game"},{"id":"emu443j73ciblj","kidId":"kmtvqe31itdz96","ts":1789563828207,"small":1,"type":"routine"},{"id":"emu44436zfdaj2","kidId":"kmtvqe31itdz96","ts":1789563854123,"small":1,"type":"game"},{"id":"emu4444gpa1k95","kidId":"kmtvqe31itdz96","ts":1789563855769,"small":-1,"type":"game"},{"id":"emu44r9rdszfzs","kidId":"kmtvqe31i7nxys","ts":1789564935721,"small":1,"type":"routine"},{"id":"emu44rg3bcp8pl","kidId":"kmtvqe31i7nxys","ts":1789564943927,"small":1,"type":"game"},{"id":"emu44s97z6t0pq","kidId":"kmtvqe31i7nxys","ts":1789564981679,"small":1,"type":"game"},{"id":"emu44u2ai3wb4x","kidId":"kmtvqe31i7nxys","ts":1789565066010,"small":1,"type":"earn"},{"id":"emu4pyyibvzyqb","kidId":"kmtvqe31i7nxys","ts":1789600566323,"small":1,"type":"earn"},{"id":"emu4q12h4dixn5","kidId":"kmtvqe31i7nxys","ts":1789600664776,"small":-1,"type":"deduct"}];
+function restore40(){
+  if((+ARC().ts||0)>=RESTORE40_CUT)return 0;
+  const clr=+S.settings.ledgerClearedAt||0;
+  const have=new Set(S.ledger.map(e=>e.id));
+  const extra=LOST40.filter(e=>e.ts>=clr&&!have.has(e.id)).map(e=>Object.assign({voided:false,updatedAt:e.ts},e));
+  return foldLedger(RESTORE40_CUT,extra);
+}
+function foldTick(){return (restore40()+autoFold())>0}
+function archiveCut(){return dayStart(now()-365*DAYMS)}
+function oldCount(){const c=archiveCut();return S.ledger.filter(e=>e.ts<c).length}
+function compactOld(){
+  const c=archiveCut(),old=S.ledger.filter(e=>e.ts<c);
+  if(!old.length||c<=(+ARC().ts||0)){toast('一年內的紀錄都還在，不用壓縮');return}
+  const n=foldLedger(c);    // v40：跟自動歸檔同一套（含券／存錢罐引用的紀錄保留）
   S.routineLog=S.routineLog.filter(e=>(e.ts||0)>=c||!e.ts);
   S.coupons=S.coupons.filter(x=>(x.ts||0)>=c);
   S.savings=S.savings.filter(x=>!x.claimedTs||x.claimedTs>=c);
   closeSheet();save();
-  toast('📦 已壓縮 '+old.length+' 筆一年前的紀錄，分數沒有變');
+  toast('📦 已壓縮 '+n+' 筆一年前的紀錄，分數沒有變');
 }
 /* ---- 骰子哪裡來：每天的取得明細（用現有資料推算，不另外存） ---- */
 function diceLog(kidId){
@@ -5146,6 +5196,7 @@ function applyTheme(){
   if(t==='auto')document.documentElement.removeAttribute('data-theme');
 }
 applyTheme();
+FOLD_READY=true;if(foldTick())save({silent:true});
 reconcileDice();
 setInterval(scrTick,1000);scrTick();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){scrWake();scrTick()}else alarmStop()});
@@ -5167,6 +5218,7 @@ window.KP={get S(){return S},get M(){return M},addPoints,applyRule,save,touch,da
   calcSheet,gameHelpSheet,compactOld,oldCount,archiveCut,chartSeries,chartBox,earnedOf,arcOf,
   px,pxi,fi,FLAT,PXKEYS,icoField,ghSetup,ghCheck,closeSheet,editRule,editRw,editRt,editKid,toggleRoutine,
   pull,push,checkUpdate,dupFind,dupCount,dupClean,migrate,BUILD,
+  foldLedger,autoFold,restore40,foldTick,pinnedLedgerIds,LOST40,
   hgEvents,hgState,hgStart,hgStop,hgPause,hgPerf,hgAddEntry,hgCpnGroups,hgCpnUse,hgRunCalc,hgBal,hgWeekStart,vHg,hgLogSheet,hgRowTap,hgSetSheet,HG_FROM,hgOpen,hgTick,hgPaint,
   get newBuild(){return newBuild},set newBuild(v){newBuild=v},
   rarityOf:w=>rarity(toSmall(w.unit,w.amount)),
