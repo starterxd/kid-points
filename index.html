@@ -392,6 +392,23 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:50;background:color-mix(in sr
   background:var(--brand);color:#fff;font-size:24px;display:grid;place-items:center;
   box-shadow:0 2px 0 rgba(43,35,26,.14), 0 10px 22px color-mix(in srgb,var(--brand) 38%,transparent)}
 .hide{display:none!important}
+/* v41：整頁暫停（凍結） */
+.frzb{flex:0 0 auto;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:var(--surface);border:1px solid var(--line)}
+.frzb .px{width:20px;height:20px}
+.frz{position:fixed;inset:0;z-index:120;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;
+  background:rgba(8,11,20,.80);backdrop-filter:blur(10px) grayscale(.6);-webkit-backdrop-filter:blur(10px) grayscale(.6);color:#eaf2ff;touch-action:none;user-select:none;-webkit-user-select:none}
+body.frozen .frz{display:flex}
+body.frozen{overflow:hidden}
+body.frozen *:not(.frz):not(.frz *){animation-play-state:paused!important}
+body.frozen .scrim{z-index:130}
+body.frozen .toast{z-index:140}
+.frz .px.big{width:96px;height:96px;animation:frzp 2.4s ease-in-out infinite}
+@keyframes frzp{0%,100%{opacity:1}50%{opacity:.55}}
+.frz h2{margin:0;font-size:34px;font-weight:900;letter-spacing:2px}
+.frz p{margin:0;font-size:15px;color:#b9c4de;line-height:1.6}
+.frz .frzl{display:flex;flex-direction:column;gap:6px;margin:4px 0}
+.frz .frzl div{background:rgba(255,255,255,.08);border-radius:12px;padding:8px 14px;font-size:14.5px}
+.frz .btn{min-height:56px;font-size:18px;font-weight:850;padding:0 28px;border-radius:16px;background:#3ddc84;color:#08131a}
 .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;word-break:break-all}
 
 /* ---- 開卡動畫 ---- */
@@ -717,12 +734,14 @@ nav{border-top:2px solid var(--line)}
 <header><div class="hrow">
   <div class="logo"><span id="lg"></span>寶貝積分</div>
   <button class="sync" data-act="syncpanel"><i class="dot" id="sdot"></i><span id="stxt">載入中</span></button>
+  <button class="frzb" data-act="frz" id="frzb" title="暫停（整頁凍結）" aria-label="暫停"></button>
 </div><div class="scrbar" id="scrbar"></div></header>
 
 <main class="wrap" id="view"></main>
 
 <nav><div class="nrow" id="nav"></div></nav>
 
+<div class="frz" id="frz" aria-live="polite"></div>
 <div class="scrim" id="scrim"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"><span id="ttx"></span><button id="tbtn" class="hide">復原</button></div>
 <input type="file" accept="image/*" id="filepick" class="hide">
@@ -743,7 +762,7 @@ const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.par
 function h33(s){let h=5381;s=String(s);for(let i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return h.toString(36)}
 const KC=['#5b6cff','#ff6fa5','#12b886','#f5a524','#8b5cf6','#06b6d4','#ef5da8','#2dd4bf'];
 
-const BUILD='v40・2026-12-09';
+const BUILD='v41・2026-12-11';
 let newBuild=null;
 async function checkUpdate(auto){
   if(location.protocol==='file:')return;
@@ -1261,6 +1280,7 @@ function migrate(S){
     S.schema=26;
   }
   if(FOLD_READY&&foldTick()){dirty=true;LS.set(K_DIRTY,true)}
+  frzNormalize(S);                         // v41：依「整頁暫停」狀態停住／放開沙漏
   return S;
 }
 var FOLD_READY=false;   // v40：啟動完成前不能跑（用到的常數還沒宣告）
@@ -2306,6 +2326,75 @@ function hgPause(kidId){
     touch(r2);alarmStop();save()};
   unlocked()?go():askPin('暫停／繼續需要家長密碼',go);
 }
+/* ============================================================
+   v41：整頁暫停（凍結）
+   S.freeze = {on, since, off, by, updatedAt}，跟著 data.json 同步 → 兩台平板一起凍結，重開 App 也還是凍結。
+   凍結時：整頁蓋上暫停畫面、什麼都按不了；正在跑的沙漏一律停住不算時間（在 pauses 加一段 [since, null, 'frz']）。
+   沙漏的停住是由 S.freeze 推導出來的（frzNormalize），所以另一台晚一點才同步也算得一樣。
+   暫停、繼續都要家長密碼（沒設密碼就直接切換）。
+   ============================================================ */
+const frozen=()=>!!(S&&S.freeze&&S.freeze.on);
+let frzAllow=false;      // 凍結時只准開「家長密碼」那張彈窗
+function frzNormalize(st){
+  st=st||S;if(!st||!st.hgRun)return false;
+  const f=st.freeze||{};let ch=false;
+  for(const r of st.hgRun){
+    if(!r||r.voided||r.end)continue;
+    const ps=r.pauses||(r.pauses=[]);let c=false;
+    if(f.on){
+      if(!ps.some(p=>!p[1])){ps.push([Math.max(r.start,f.since||r.start),null,'frz']);c=true}   // 已經停住（家長暫停）就不用再加
+    }else{
+      for(const p of ps)if(!p[1]&&p[2]==='frz'){p[1]=Math.max(p[0],f.off||f.updatedAt||now());c=true}
+    }
+    if(c){r.updatedAt=Math.max(r.updatedAt||0,f.updatedAt||0);ch=true}
+  }
+  return ch;
+}
+function frzSet(on){
+  const t=now();
+  if(on)unlockUntil=0;                 // 凍結後重新上鎖
+  S.freeze={on:!!on,since:on?t:((S.freeze&&S.freeze.since)||0),off:on?0:t,by:S.deviceId,updatedAt:t};
+  frzNormalize();
+  if(on){closeSheet();alarmStop();buzz(40)}
+  save();scrWake();frzPaint();
+  toast(on?'⏸ 已暫停，整個畫面凍結':'▶ 解除暫停，繼續');
+}
+function frzAsk(on){
+  if(!!on===frozen())return frzPaint();
+  const go=()=>{frzAllow=false;frzSet(on)};
+  if(on&&unlocked())return go();       // 解除一定要重新輸入密碼（不然家長剛解鎖的 10 分鐘內小孩可以自己解除）
+  frzAllow=true;
+  askPin(on?'暫停整個畫面需要家長密碼':'解除暫停需要家長密碼',go);
+}
+let frzSig='';
+function frzPaint(){
+  const fb=$('#frzb');if(fb&&!fb.firstChild)fb.innerHTML=px('⏸️');
+  const on=frozen();
+  document.body.classList.toggle('frozen',on);
+  const el=$('#frz');if(!el)return;
+  if(!on){if(frzSig){el.innerHTML='';frzSig=''}return}
+  const f=S.freeze,t=now();
+  const rows=live(S.kids).map(k=>{const r=hgOpen(k.id);if(!r)return '';const x=hgRunCalc(r,t);
+    return '<div>'+esc(k.name)+' 的沙漏停住了，還剩 <b>'+mmss(Math.max(0,x.left))+'</b></div>'}).join('');
+  const sig=f.since+'|'+rows;if(sig===frzSig)return;frzSig=sig;
+  el.innerHTML=pxi('⏸️','big')+'<h2>暫停中</h2>'+
+    '<p>家長在 '+clockOf(f.since)+' 按了暫停<br>現在什麼都不能按，時間也停住了</p>'+
+    (rows?'<div class="frzl">'+rows+'</div>':'')+
+    '<button class="btn" data-act="unfrz">'+px('🔒')+' 解除暫停</button>';
+}
+let frzPullTs=0;
+function frzTick(){
+  frzPaint();
+  // 凍結中或有沙漏在跑：每 30 秒拉一次雲端，另一台按的暫停／解除才會很快跟上
+  if(ghReady()&&!document.hidden&&(frozen()||live(S.kids).some(k=>hgOpen(k.id)))&&now()-frzPullTs>30000){frzPullTs=now();pull(true)}
+}
+/* 凍結時擋掉所有點擊（除了暫停畫面本身和家長密碼彈窗） */
+['click','pointerdown','touchstart','keydown'].forEach(tp=>document.addEventListener(tp,ev=>{
+  if(!frozen())return;
+  const tg=ev.target;
+  if(tg&&tg.closest&&(tg.closest('#frz')||(frzAllow&&tg.closest('#scrim'))))return;
+  ev.stopPropagation();ev.preventDefault();
+},{capture:true,passive:false}));
 function hgAddEntry(kidId,min,kind,label,id){
   if(!S.hgAdd)S.hgAdd=[];
   const t=now(),ex=id&&S.hgAdd.find(a=>a.id===id);
@@ -2801,6 +2890,7 @@ $('#tbtn').onclick=()=>{if(pendingUndo){pendingUndo();pendingUndo=null}$('#toast
 
 /* ---------------- 彈窗 ---------------- */
 function sheet(title,html,onOpen){
+  if(frozen()&&!frzAllow)return;          // v41：凍結時不開任何彈窗（家長密碼除外）
   title=String(title).replace(/^([\u2190-\u27BF\u2B00-\u2BFF\uFE0F\u{1F300}-\u{1FAFF}]+)\s*/u,
     (m,e)=>px(e.replace(/\uFE0F/g,''))+' ');
   $('#sheet').dataset.scr='';
@@ -2809,7 +2899,7 @@ function sheet(title,html,onOpen){
   document.body.style.overflow='hidden';
   if(onOpen)onOpen($('#sheet'));
 }
-function closeSheet(){$('#scrim').classList.remove('on');document.body.style.overflow=''}
+function closeSheet(){$('#scrim').classList.remove('on');document.body.style.overflow='';if(frzAllow&&frozen())frzAllow=false}
 /* 編輯完回到原本那張清單，而且停在原來的位置 */
 let listScroll=0;
 function keepScroll(){const sh=$('#sheet');listScroll=sh?sh.scrollTop:0}
@@ -2975,6 +3065,7 @@ function mergeState(L,R){
     hgAdd:mergeList(L.hgAdd,R.hgAdd).filter(keep).sort((a,b)=>a.ts-b.ts).slice(-3000),
     hgRun:mergeList(L.hgRun,R.hgRun).filter(keep).sort((a,b)=>a.start-b.start).slice(-3000),
     game:mergeGame(L.game,R.game,cut),
+    freeze:(L.freeze||R.freeze)?newer(L.freeze||{updatedAt:0},R.freeze||{updatedAt:0}):undefined,
     ledger:lg};
 }
 function mergeGame(L,R,cut){
@@ -4735,6 +4826,8 @@ document.addEventListener('click',async ev=>{
   const el=$('#sheet');
   switch(a){
     case 'close':return closeSheet();
+    case 'frz':return frzAsk(true);
+    case 'unfrz':return frzAsk(false);
     case 'tab':{
       const from=view;view=t.dataset.v;
       if(from==='set'&&view!=='set')unlockUntil=0;   // 離開設定頁就重新上鎖
@@ -5199,13 +5292,14 @@ applyTheme();
 FOLD_READY=true;if(foldTick())save({silent:true});
 reconcileDice();
 setInterval(scrTick,1000);scrTick();
+setInterval(frzTick,1000);frzTick();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){scrWake();scrTick()}else alarmStop()});
 render();
 if(firstRun)setTimeout(()=>{if(!$('#toast').classList.contains('on'))toast('👋 先去「設定」改小孩名字和規則')},900);
 if(ghReady())pull(true);
 setTimeout(()=>checkUpdate(true),2500);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate(true)});
-window.KP={get S(){return S},get M(){return M},addPoints,applyRule,save,touch,dailyEarned,dailyLeft,dailyCap,budgetAvail,finishRedeem,usesBudget,LS,balanceOf,fmtScore,mergeState,mergeLedger,render,
+window.KP={get S(){return S},frozen,frzSet,frzAsk,frzNormalize,frzPaint,get M(){return M},addPoints,applyRule,save,touch,dailyEarned,dailyLeft,dailyCap,budgetAvail,finishRedeem,usesBudget,LS,balanceOf,fmtScore,mergeState,mergeLedger,render,
   diceOf,streakOf,allDone,doneCount,routineDone,routinesFor,dayKey,toggleRoutine,
   budgetAvail,budgetUsed,budgetAllowance,usedThisWeek,couponsOf,issueCoupon,useCoupon,weeklyNTD,
   groupCpns,isStackRw,faceOf,maxQty,rwOf,qtySheet,useStack,cancelStack,cpnStackSheet,VOUCHER,gCoupon,cpnSheet,restoreCoupon,unuse,reviveCoupon,cancelledCpns,cancelCoupon,
