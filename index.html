@@ -392,6 +392,21 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:50;background:color-mix(in sr
   background:var(--brand);color:#fff;font-size:24px;display:grid;place-items:center;
   box-shadow:0 2px 0 rgba(43,35,26,.14), 0 10px 22px color-mix(in srgb,var(--brand) 38%,transparent)}
 .hide{display:none!important}
+/* v41：暫停 App */
+.frz{position:fixed;inset:0;z-index:120;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;
+  background:rgba(8,11,20,.80);backdrop-filter:blur(10px) grayscale(.6);-webkit-backdrop-filter:blur(10px) grayscale(.6);color:#eaf2ff;touch-action:none;user-select:none;-webkit-user-select:none}
+body.frozen .frz{display:flex}
+body.frozen{overflow:hidden}
+body.frozen *:not(.frz):not(.frz *){animation-play-state:paused!important}
+body.frozen .scrim{z-index:130}
+body.frozen .toast{z-index:140}
+.frz .px.big{width:96px;height:96px;animation:frzp 2.4s ease-in-out infinite}
+@keyframes frzp{0%,100%{opacity:1}50%{opacity:.55}}
+.frz h2{margin:0;font-size:34px;font-weight:900;letter-spacing:2px}
+.frz p{margin:0;font-size:15px;color:#b9c4de;line-height:1.6}
+.frz .frzl{display:flex;flex-direction:column;gap:6px;margin:4px 0}
+.frz .frzl div{background:rgba(255,255,255,.08);border-radius:12px;padding:8px 14px;font-size:14.5px}
+.frz .btn{min-height:56px;font-size:18px;font-weight:850;padding:0 28px;border-radius:16px;background:#3ddc84;color:#08131a}
 .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;word-break:break-all}
 
 /* ---- 開卡動畫 ---- */
@@ -723,6 +738,7 @@ nav{border-top:2px solid var(--line)}
 
 <nav><div class="nrow" id="nav"></div></nav>
 
+<div class="frz" id="frz" aria-live="polite"></div>
 <div class="scrim" id="scrim"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"><span id="ttx"></span><button id="tbtn" class="hide">復原</button></div>
 <input type="file" accept="image/*" id="filepick" class="hide">
@@ -743,7 +759,7 @@ const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.par
 function h33(s){let h=5381;s=String(s);for(let i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return h.toString(36)}
 const KC=['#5b6cff','#ff6fa5','#12b886','#f5a524','#8b5cf6','#06b6d4','#ef5da8','#2dd4bf'];
 
-const BUILD='v40・2026-12-09';
+const BUILD='v41・2026-12-11';
 let newBuild=null;
 async function checkUpdate(auto){
   if(location.protocol==='file:')return;
@@ -1261,6 +1277,8 @@ function migrate(S){
     S.schema=26;
   }
   if(FOLD_READY&&foldTick()){dirty=true;LS.set(K_DIRTY,true)}
+  if(!S.closures)S.closures=[];
+  frzNormalize(S);                         // v41：App 暫停中，還在跑的沙漏在暫停那一刻結束
   return S;
 }
 var FOLD_READY=false;   // v40：啟動完成前不能跑（用到的常數還沒宣告）
@@ -1344,7 +1362,7 @@ function stars(n){return '<span class="rarity">'+'★'.repeat(n)+'</span>'}
 const WEEKMS=7*86400000;
 const weeklyNTD=()=>Math.max(0,S.settings.weeklyBudgetNTD|0);
 function budgetStartTs(){if(!S.settings.budgetStartTs)S.settings.budgetStartTs=startOfWeek();return S.settings.budgetStartTs}
-function budgetWeeks(){return Math.floor((now()-budgetStartTs())/WEEKMS)+1}
+function budgetWeeks(){const a=budgetStartTs(),t=now();return Math.floor((t-a-closedMs(a,t))/WEEKMS)+1}   // v41：暫停期間不累積
 function budgetAllowance(){return budgetWeeks()*weeklyNTD()}
 function budgetUsed(kidId){let n=0;for(const c of S.coupons)if(!c.voided&&c.kidId===kidId&&!c.offBudget)n+=c.priceNTD||0;return n}
 // 銀行利息額外加額度（第三階段會用到）
@@ -1643,8 +1661,10 @@ function jarAmountAt(j,at){let n=0;for(const m of j.moves||[])if(m.ts<=at)n+=m.d
 function jarValue(j,at){
   const D=bankCycle(), cap=bankCap();
   const endTs=j.startTs+D*DAYMS;
-  at=Math.min(at||now(), endTs);
-  const mv=(j.moves||[]).slice().sort((a,b)=>a.ts-b.ts);
+  /* v41：App 暫停期間時間不算（不生利息、天數往後延）→ 一律換算成「扣掉暫停時間」的時鐘 */
+  const eff=x=>x-closedMs(j.startTs,x);
+  at=Math.min(eff(at||now()), endTs);
+  const mv=(j.moves||[]).map(m=>Object.assign({},m,{ts:eff(m.ts)})).sort((a,b)=>a.ts-b.ts);
   let acc=0, amt=0, k=0;
   for(let d=0; d<D; d++){
     const segA=j.startTs+d*DAYMS;
@@ -1868,7 +1888,7 @@ function allDone(kidId,day){const rs=routinesFor(kidId);
 /* v32 保留連勝：家長確認過的「整天沒做任務」的日子（出遊之類），
    連勝不會在這天中斷，但這天也不算進天數。存在小孩資料上 kid.streakSkip = ['2026-10-25',…]
    （小孩資料每個版本都會原封不動同步，舊版裝置也不會把它弄丟） */
-function streakSkipped(kidId,day){const k=kid(kidId);return !!(k&&Array.isArray(k.streakSkip)&&k.streakSkip.includes(day))}
+function streakSkipped(kidId,day){const k=kid(kidId);return closedDay(day)||!!(k&&Array.isArray(k.streakSkip)&&k.streakSkip.includes(day))}   // v41：App 暫停的日子不算中斷
 const dayAdd=(day,n)=>{const d=new Date(day+'T12:00:00');d.setDate(d.getDate()+n);return dayKey(d.getTime())};
 function streakFrom(kidId,day){      // 從 day 往回數（day 本身要算）
   let n=0,guard=0;
@@ -2251,7 +2271,8 @@ function hgEvents(kidId,t){
   }
   ev.sort((a,b)=>a.ts-b.ts);
   const out=[];let bal=0,wk=null;
-  const reset=w=>{if(bal>0)out.push({id:'hgw_'+kidId+'_'+w,ts:w-1,min:-bal,kind:'reset',by:'系統',label:'週日歸零（上週剩 '+hgFmt(bal)+' 分鐘）',after:0});if(bal>0)bal=0};
+  const reset=w=>{if(closedAt(w))return;   // v41：App 暫停中跨過週日不歸零
+    if(bal>0)out.push({id:'hgw_'+kidId+'_'+w,ts:w-1,min:-bal,kind:'reset',by:'系統',label:'週日歸零（上週剩 '+hgFmt(bal)+' 分鐘）',after:0});if(bal>0)bal=0};
   for(const e of ev){const w=hgWeekStart(e.ts);if(wk!=null&&w!==wk)reset(w);wk=w;bal+=e.min;e.after=bal;out.push(e)}
   const cw=hgWeekStart(t);if(wk!=null&&wk!==cw)reset(cw);
   return {ev:out,bal};
@@ -2306,6 +2327,101 @@ function hgPause(kidId){
     touch(r2);alarmStop();save()};
   unlocked()?go():askPin('暫停／繼續需要家長密碼',go);
 }
+/* ============================================================
+   v41：暫停 App（暫時關閉，可一鍵重新開啟）
+   Stan 2026-12-11：暫停是「整個 App 暫時關閉」，小孩完全不能用來加分、兌換、玩；保留一鍵重啟。
+   資料：S.closures = [{id,start,end|null,by,updatedAt}]，用 id 合併 → 兩台平板一起關、一起開，重開 App 也還是關著。
+   暫停期間「時間不算」：
+     ・連勝：暫停的日子不算中斷
+     ・存錢罐：暫停期間不生利息，一輪的天數往後延
+     ・每週實體獎勵額度：暫停期間不累積
+     ・沙漏：暫停期間跨過週日不歸零；正在玩的沙漏在暫停那一刻自動結束
+   關閉、重新開啟都要家長密碼（重新開啟一定要重新輸入）。
+   ============================================================ */
+const closures=()=>(S&&S.closures||[]).filter(c=>c&&!c.voided);
+const closedNow=st=>(((st||S)&&(st||S).closures)||[]).some(c=>c&&!c.voided&&!c.end);
+const frozen=()=>closedNow();
+const openClosure=()=>closures().filter(c=>!c.end).sort((a,b)=>a.start-b.start)[0]||null;
+/* 合併後的暫停區間（重疊的併成一段），[[s,e]]，e 為 null 代表還在暫停 */
+function closedSpans(){
+  const L=closures().map(c=>[c.start,c.end||Infinity]).sort((a,b)=>a[0]-b[0]),out=[];
+  for(const x of L){const l=out[out.length-1];if(l&&x[0]<=l[1])l[1]=Math.max(l[1],x[1]);else out.push(x.slice())}
+  return out;
+}
+/* a~b 之間有多少毫秒是暫停的 */
+function closedMs(a,b){if(!(b>a))return 0;let n=0;for(const [s,e] of closedSpans())n+=Math.max(0,Math.min(e,b)-Math.max(s,a));return n}
+const closedAt=ts=>closedSpans().some(([s,e])=>ts>=s&&ts<e);
+/* 整天都在暫停中（或暫停期間碰到的日子）→ 連勝不算中斷 */
+function closedDay(day){const a=new Date(day+'T00:00:00').getTime();return closedMs(a,a+DAYMS)>0}
+let frzAllow=false;      // 暫停時只准開「家長密碼」那張彈窗
+/* 暫停中還有沙漏在跑（例如另一台晚一點才同步）→ 在暫停那一刻結束，兩台算出來一樣 */
+function frzNormalize(st){
+  st=st||S;if(!st||!st.hgRun||!st.closures)return false;
+  const cs=st.closures.filter(c=>c&&!c.voided&&!c.end);if(!cs.length)return false;
+  const t0=Math.min(...cs.map(c=>c.start)),u=Math.max(...cs.map(c=>c.updatedAt||0));let ch=false;
+  for(const r of st.hgRun){
+    if(!r||r.voided||r.end)continue;
+    const e=Math.max(r.start,t0);
+    for(const p of r.pauses||[])if(!p[1])p[1]=Math.max(p[0],e);
+    r.end=e;r.updatedAt=Math.max(r.updatedAt||0,u);ch=true;
+  }
+  return ch;
+}
+function frzSet(on){
+  const t=now();
+  if(!S.closures)S.closures=[];
+  if(on){
+    if(closedNow())return frzPaint();
+    S.closures.push({id:uid('cl'),start:t,end:null,by:S.deviceId,updatedAt:t});
+    unlockUntil=0;                       // 關閉後重新上鎖
+    frzNormalize();closeSheet();alarmStop();buzz(40);
+  }else{
+    for(const c of S.closures)if(c&&!c.voided&&!c.end){c.end=t;c.updatedAt=t}
+  }
+  view='home';save();scrWake();frzPaint();
+  toast(on?'⏸ 寶貝積分已暫停':'▶ 寶貝積分重新開啟');
+}
+function frzAsk(on){
+  if(!!on===frozen())return frzPaint();
+  const go=()=>{frzAllow=false;frzSet(on)};
+  if(on&&unlocked())return go();       // 重新開啟一定要重新輸入密碼（家長剛解鎖的 10 分鐘內小孩不能自己開）
+  frzAllow=true;
+  askPin(on?'暫停寶貝積分需要家長密碼':'重新開啟需要家長密碼',go);
+}
+function frzConfirm(){
+  sheet('⏸️ 暫停寶貝積分',
+    '<div class="f hint" style="line-height:1.7">暫停後整個 App 關起來，小孩不能加分、兌換、玩遊戲、開沙漏。<br>'+
+    '兩台平板會一起暫停（同步後），重開 App 也還是暫停。<br>'+
+    '暫停期間時間不算：<b>連勝不會中斷、存錢罐不生利息、每週額度不累積、沙漏週日不歸零</b>；正在玩的沙漏會在暫停那一刻結束。<br>'+
+    '之後在暫停畫面按一下「重新開啟」（要家長密碼）就恢復。</div>'+
+    '<button class="btn bad wide" style="margin-top:16px;min-height:52px" data-act="frzgo">'+px('⏸️')+' 暫停寶貝積分</button>');
+}
+let frzSig='';
+function frzPaint(){
+  const on=frozen();
+  document.body.classList.toggle('frozen',on);
+  const el=$('#frz');if(!el)return;
+  if(!on){if(frzSig){el.innerHTML='';frzSig=''}return}
+  const c=openClosure(),d=new Date(c.start);
+  const when=(d.getMonth()+1)+'/'+d.getDate()+' '+clockOf(c.start);
+  const sig=c.id;if(sig===frzSig)return;frzSig=sig;
+  el.innerHTML=pxi('⏸️','big')+'<h2>寶貝積分暫停中</h2>'+
+    '<p>從 '+when+' 開始暫停<br>現在不能加分、兌換、玩遊戲或開沙漏<br>暫停期間連勝不會中斷、存錢罐不生利息</p>'+
+    '<button class="btn" data-act="unfrz">'+px('🔒')+' 重新開啟</button>';
+}
+let frzPullTs=0;
+function frzTick(){
+  frzPaint();
+  // 暫停中：每 60 秒拉一次雲端，另一台按了重新開啟這台才會跟上
+  if(frozen()&&ghReady()&&!document.hidden&&now()-frzPullTs>60000){frzPullTs=now();pull(true)}
+}
+/* 暫停時擋掉所有操作（除了暫停畫面本身和家長密碼彈窗） */
+['click','pointerdown','touchstart','keydown'].forEach(tp=>document.addEventListener(tp,ev=>{
+  if(!frozen())return;
+  const tg=ev.target;
+  if(tg&&tg.closest&&(tg.closest('#frz')||(frzAllow&&tg.closest('#scrim'))))return;
+  ev.stopPropagation();ev.preventDefault();
+},{capture:true,passive:false}));
 function hgAddEntry(kidId,min,kind,label,id){
   if(!S.hgAdd)S.hgAdd=[];
   const t=now(),ex=id&&S.hgAdd.find(a=>a.id===id);
@@ -2801,6 +2917,7 @@ $('#tbtn').onclick=()=>{if(pendingUndo){pendingUndo();pendingUndo=null}$('#toast
 
 /* ---------------- 彈窗 ---------------- */
 function sheet(title,html,onOpen){
+  if(frozen()&&!frzAllow)return;          // v41：凍結時不開任何彈窗（家長密碼除外）
   title=String(title).replace(/^([\u2190-\u27BF\u2B00-\u2BFF\uFE0F\u{1F300}-\u{1FAFF}]+)\s*/u,
     (m,e)=>px(e.replace(/\uFE0F/g,''))+' ');
   $('#sheet').dataset.scr='';
@@ -2809,7 +2926,7 @@ function sheet(title,html,onOpen){
   document.body.style.overflow='hidden';
   if(onOpen)onOpen($('#sheet'));
 }
-function closeSheet(){$('#scrim').classList.remove('on');document.body.style.overflow=''}
+function closeSheet(){$('#scrim').classList.remove('on');document.body.style.overflow='';if(frzAllow&&frozen())frzAllow=false}
 /* 編輯完回到原本那張清單，而且停在原來的位置 */
 let listScroll=0;
 function keepScroll(){const sh=$('#sheet');listScroll=sh?sh.scrollTop:0}
@@ -2975,6 +3092,7 @@ function mergeState(L,R){
     hgAdd:mergeList(L.hgAdd,R.hgAdd).filter(keep).sort((a,b)=>a.ts-b.ts).slice(-3000),
     hgRun:mergeList(L.hgRun,R.hgRun).filter(keep).sort((a,b)=>a.start-b.start).slice(-3000),
     game:mergeGame(L.game,R.game,cut),
+    closures:mergeList(L.closures,R.closures).sort((a,b)=>a.start-b.start),
     ledger:lg};
 }
 function mergeGame(L,R,cut){
@@ -4119,6 +4237,9 @@ function vSet(){
     sw('tgredeem','兌換獎勵需密碼','兌換時要家長輸入密碼',st.pinForRedeem)+
     sw('tguse','使用券需密碼','按「現在使用」「爸媽已經給了」時要家長輸入密碼，避免小孩自己把券用掉',st.pinForUse)+
     '</div>';
+  h+='<div class="sec"><h2>暫停</h2></div><div class="list">'+
+    nav('frz','⏸️','暫停寶貝積分','暫時關閉整個 App，小孩不能用；之後一鍵重新開啟','暫停')+
+    '</div>';
   h+='<div class="sec"><h2>雲端同步（GitHub）</h2></div><div class="list">'+
     nav('ghsetup','☁️','GitHub 連線設定',ghReady()?GH.owner+'/'+GH.repo+' · '+GH.path:'尚未設定',ghVerified()?'已連線':(ghReady()?'未驗證':'未設定'))+
     nav('dup','🧹','整理重複的預設資料',dupCount()?'找到 '+dupCount()+' 項沒用過的重複資料':'目前沒有重複資料',dupCount()||'')+
@@ -4735,6 +4856,9 @@ document.addEventListener('click',async ev=>{
   const el=$('#sheet');
   switch(a){
     case 'close':return closeSheet();
+    case 'frz':return frzConfirm();
+    case 'frzgo':return frzAsk(true);
+    case 'unfrz':return frzAsk(false);
     case 'tab':{
       const from=view;view=t.dataset.v;
       if(from==='set'&&view!=='set')unlockUntil=0;   // 離開設定頁就重新上鎖
@@ -5199,13 +5323,14 @@ applyTheme();
 FOLD_READY=true;if(foldTick())save({silent:true});
 reconcileDice();
 setInterval(scrTick,1000);scrTick();
+setInterval(frzTick,1000);frzTick();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){scrWake();scrTick()}else alarmStop()});
 render();
 if(firstRun)setTimeout(()=>{if(!$('#toast').classList.contains('on'))toast('👋 先去「設定」改小孩名字和規則')},900);
 if(ghReady())pull(true);
 setTimeout(()=>checkUpdate(true),2500);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate(true)});
-window.KP={get S(){return S},get M(){return M},addPoints,applyRule,save,touch,dailyEarned,dailyLeft,dailyCap,budgetAvail,finishRedeem,usesBudget,LS,balanceOf,fmtScore,mergeState,mergeLedger,render,
+window.KP={get S(){return S},frozen,frzSet,frzAsk,frzNormalize,frzPaint,closedMs,closedDay,closedSpans,get M(){return M},addPoints,applyRule,save,touch,dailyEarned,dailyLeft,dailyCap,budgetAvail,finishRedeem,usesBudget,LS,balanceOf,fmtScore,mergeState,mergeLedger,render,
   diceOf,streakOf,allDone,doneCount,routineDone,routinesFor,dayKey,toggleRoutine,
   budgetAvail,budgetUsed,budgetAllowance,usedThisWeek,couponsOf,issueCoupon,useCoupon,weeklyNTD,
   groupCpns,isStackRw,faceOf,maxQty,rwOf,qtySheet,useStack,cancelStack,cpnStackSheet,VOUCHER,gCoupon,cpnSheet,restoreCoupon,unuse,reviveCoupon,cancelledCpns,cancelCoupon,
